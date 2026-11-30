@@ -1,7 +1,7 @@
 import type { TeamPerson } from "@/lib/content";
 import { LanyardTeam, type LanyardMember } from "./ui/lanyard-team";
 
-const ACCENTS = ["#023341", "#056173", "#ffec00", "#0a6e8a"];
+const ACCENTS = ["#023341", "#056173", "#0a6e8a", "#0b4a5a"];
 
 type Props = { id: string; title: string; description: string; people: TeamPerson[]; placeholder: string; count: number };
 
@@ -30,11 +30,13 @@ export function TeamSection({ id, title, description, people, placeholder, count
     <LanyardTeam
       id={id}
       className="scroll-mt-20 pb-6"
+      breeze={false}
+      entrance={false}
       members={members.map((m, i) => ({ ...m, accent: ACCENTS[i % ACCENTS.length] }))}
       event="FINVERRA"
       eyebrow={people.length ? "Management structure" : "Management structure · names to be added"}
       title={title}
-      description={`${description} Give a badge a swing, or flip it for more. On a phone, swipe sideways to see everyone.`}
+      description={`${description} Select a badge to read more.`}
     />
   );
 }

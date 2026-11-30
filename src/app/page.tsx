@@ -1,86 +1,135 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { BlindsBand } from "@/components/blinds-panel";
 import { BookingForm } from "@/components/booking-form";
-import { ShardStage } from "@/components/hero/shard-stage";
-import { Manifesto } from "@/components/manifesto";
-import { PostcardDesk } from "@/components/postcards";
-import { ProductIndex } from "@/components/product-index";
-import { ServicesStory } from "@/components/services-story";
-import { btnSun, display, Heading, Pending, textLink, wrap } from "@/components/ui-bits";
-import { CONTACT, getProjects, getTestimonials } from "@/lib/content";
+import { Hero } from "@/components/hero";
+import { HowItWorks } from "@/components/how-it-works";
+import { PrinciplesTabs } from "@/components/principles-tabs";
+import { ProjectRows } from "@/components/project-rows";
+import { FaqSection, ProductShowcase } from "@/components/sections";
+import { ServicesShowcase } from "@/components/services-showcase";
+import { Statement } from "@/components/statement";
+import { Accent, Eyebrow, h2, RollLink, SectionHead, textLink, wrap } from "@/components/ui-bits";
+import { CONTACT, getProjects, getTestimonials, PHOTOS } from "@/lib/content";
 import { cn } from "@/lib/utils";
+
+const section = "py-20 lg:py-24";
+const ARCHES = [
+  { src: PHOTOS.meeting, caption: "Advice and support", offset: "sm:mt-16", shape: "aspect-[4/5]" },
+  { src: PHOTOS.skyline, caption: "Built in Kigali", offset: "", shape: "aspect-[3/5]" },
+  { src: PHOTOS.aerial, caption: "Designed for Africa", offset: "sm:mt-28", shape: "aspect-[4/5]" },
+];
 
 export default async function Home() {
   const [projects, testimonials] = await Promise.all([getProjects(), getTestimonials()]);
   return (
     <>
-      {/* motto + impact: the logo's Africa in 3D with the figures tied to its pieces */}
-      <section className="on-dark relative overflow-hidden bg-teal-900 text-white lg:h-[max(46rem,100svh)]">
-        <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-0" />
-        <div className="relative mx-auto flex h-full max-w-[90rem] flex-col px-5 pb-12 pt-28 sm:px-10 lg:block lg:pb-0 lg:pt-0">
-          <div className="relative z-10 lg:absolute lg:left-10 lg:top-1/2 lg:w-[38%] lg:-translate-y-[46%]">
-            <h1 className={cn(display, "text-[clamp(3.75rem,9.4vw,9rem)] leading-[0.9]")}>
-              <span className="rise block">Finance</span>
-              <span className="rise block [animation-delay:.12s]">with</span>
-              <span className="rise block text-sun [animation-delay:.24s]">Trust.</span>
-            </h1>
-            <p className="rise mt-7 max-w-md text-lg leading-relaxed text-white/75 [animation-delay:.4s]">
-              Rwanda’s digital investment platform, connecting entrepreneurs, investment-ready projects and verified investors.
-            </p>
-            <div className="rise mt-9 flex flex-wrap items-center gap-x-8 gap-y-4 [animation-delay:.52s]">
-              <Link href="/join#entrepreneur" className={btnSun}>I need funding <ArrowUpRight aria-hidden="true" className="size-5" /></Link>
-              <Link href="/join#investor" className={textLink}>I want to invest</Link>
-            </div>
-          </div>
-          <ShardStage stats className="mt-6 lg:absolute lg:bottom-6 lg:right-6 lg:top-24 lg:mt-0 lg:w-[60%]" />
-        </div>
-      </section>
+      <Hero />
 
-      <Manifesto />
-      <ServicesStory />
-
-      <section className={`${wrap} py-28`}>
-        <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-          <Heading eyebrow="Our brands & products" title="What we build" />
-          <Link href="/our-projects" className={textLink}>All products</Link>
-        </div>
-        <ProductIndex />
-      </section>
-
-      <section className="paper overflow-hidden py-28">
+      <section className={cn(section, "wash")}>
         <div className={wrap}>
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <Heading eyebrow="Investment project postcards" title="Postcards from the next big thing">Pick one up, move it around, turn it over. Each is a project looking for investment.</Heading>
-            <Link href="/invest-in" className={textLink}>All opportunities</Link>
-          </div>
-          <PostcardDesk projects={projects} />
-        </div>
-      </section>
-
-      <section className={`${wrap} py-28 text-center`}>
-        <span aria-hidden="true" className="block font-display text-[10rem] font-extrabold leading-[0.6] text-sun [text-shadow:4px_4px_0_var(--teal-900)]">“</span>
-        <h2 className={cn(display, "text-[clamp(2.5rem,6vw,4.5rem)]")}>Voices of trust</h2>
-        {testimonials.length ? (
-          <ul className="mt-14 space-y-16">
-            {testimonials.slice(0, 3).map((t) => (
-              <li key={t.id} className="reveal">
-                <figure>
-                  <blockquote className="mx-auto max-w-4xl font-display text-2xl font-medium leading-snug sm:text-4xl">{t.text}</blockquote>
-                  <figcaption className="mt-5"><strong>{t.name}</strong> <span className="text-muted-foreground">{t.role}</span></figcaption>
-                </figure>
+          <Eyebrow className="mb-7">Who we are</Eyebrow>
+          <Statement />
+          <RollLink href="/about-us" className="mt-9">About FINVERRA</RollLink>
+          <ul className="mt-14 grid gap-6 sm:grid-cols-3">
+            {ARCHES.map((a) => (
+              <li key={a.caption} className={cn("reveal", a.offset)}>
+                <div className={cn("group overflow-hidden rounded-b-3xl rounded-t-full", a.shape)}>
+                  <img src={a.src} alt="" loading="lazy" className="size-full object-cover transition-transform duration-1000 group-hover:scale-110" />
+                </div>
+                <p className="mt-3 text-center font-serif text-[1.3125rem] italic text-brand">{a.caption}</p>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-8"><Pending>client testimonials, once FINVERRA publishes them</Pending></p>
-        )}
+        </div>
       </section>
 
-      <section id="book" className="on-dark facet-top bg-teal-900 pb-28 pt-32 text-white">
+      {/* clipped: the rotating ring around the photo would otherwise widen phone screens */}
+      <section className={cn(section, "overflow-hidden")}>
         <div className={wrap}>
-          <Heading eyebrow="Book an appointment" title="Let’s talk business" />
-          <p className="mt-4 text-white/70">{CONTACT.hours} · or call <a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className="font-bold text-sun">{CONTACT.phone}</a></p>
-          <div className="mt-12"><BookingForm /></div>
+          <SectionHead label="Service components" title={<>Two ways we <Accent>support you</Accent></>} />
+          <ServicesShowcase />
+        </div>
+      </section>
+
+      <section className={cn(section, "bg-[linear-gradient(180deg,#fff,#eaf8f2_50%,#fff)]")}>
+        <div className={wrap}>
+          <SectionHead center label="How it works" title={<>One platform, <Accent>two clear paths</Accent></>}>Choose your side and follow the line from sign-up onwards.</SectionHead>
+          <HowItWorks />
+        </div>
+      </section>
+
+      <section className={section}>
+        <div className={wrap}>
+          <SectionHead label="Investment project postcards" title={<>Projects <Accent>seeking investment</Accent></>} action={<Link href="/invest-in" className={textLink}>All opportunities</Link>}>
+            A short public brief of each project. Funding and detailed information open to verified investors.
+          </SectionHead>
+          <ProjectRows projects={projects.slice(0, 4)} />
+        </div>
+      </section>
+
+      <section className={cn(section, "wash overflow-hidden")}>
+        <div className={wrap}>
+          <SectionHead label="Our brands & products" title={<>What we <Accent>run</Accent></>} action={<Link href="/our-projects" className={textLink}>All products</Link>} />
+          <ProductShowcase />
+        </div>
+      </section>
+
+      <section className={section}>
+        <div className={wrap}>
+          <SectionHead label="How we work" title={<>What you can <Accent>expect from us</Accent></>} />
+          <PrinciplesTabs />
+        </div>
+      </section>
+
+      {/* testimonials */}
+      <section aria-labelledby="voices" className="pb-20">
+        <div className={cn(wrap, "text-center")}>
+          <span aria-hidden="true" className="text-gradient mx-auto block h-10 font-serif text-[4.75rem] italic leading-none">“</span>
+          <h2 id="voices" className="mt-1 text-[1.375rem] font-semibold tracking-tight text-brand">Voices of trust</h2>
+          {testimonials.length ? (
+            <ul className="mt-8 grid gap-10 md:grid-cols-3">
+              {testimonials.slice(0, 3).map((t) => (
+                <li key={t.id}>
+                  <figure>
+                    <blockquote className="font-serif text-[1.375rem] italic leading-snug text-brand">{t.text}</blockquote>
+                    <figcaption className="mt-4 text-[0.8125rem]"><strong>{t.name}</strong><span className="block text-muted-foreground">{t.role}</span></figcaption>
+                  </figure>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mx-auto mt-2 max-w-md text-[0.90625rem] text-muted-foreground">Stories from founders and investors will appear here once FINVERRA publishes them.</p>
+          )}
+        </div>
+      </section>
+
+      <section id="faq" className={cn(section, "wash")}>
+        <div className={wrap}><FaqSection title="Before you join" /></div>
+      </section>
+
+      <div className={cn(wrap, "py-16")}>
+        <BlindsBand className="rounded-[2rem] px-6 py-14 text-center">
+          <h2 className={cn(h2, "mx-auto max-w-xl")}>Have a project, or capital <em className="font-serif text-[1.14em] font-normal italic text-[#9af0d0]">looking for one?</em></h2>
+          <p className="mx-auto mt-4 max-w-md text-[0.9375rem] text-white/90">Create the account that fits you, then follow everything from your dashboard.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <RollLink href="/join#entrepreneur" look="sun">I’m an entrepreneur</RollLink>
+            <RollLink href="/join#investor" look="light">I’m an investor</RollLink>
+          </div>
+        </BlindsBand>
+      </div>
+
+      <section id="book" className={cn(section, "wash")}>
+        <div className={cn(wrap, "grid items-start gap-14 lg:grid-cols-[1fr_1.4fr] lg:gap-20")}>
+          <div>
+            <Eyebrow>Book an appointment</Eyebrow>
+            <h2 className={cn(h2, "mt-4")}>Let’s talk <Accent>business</Accent></h2>
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted-foreground">Schedule a consultation with our team. Requests are reviewed by reception and confirmed by email.</p>
+            <a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className="mt-6 block text-[1.5rem] font-semibold tracking-tight text-brand hover:text-leaf">{CONTACT.phone}</a>
+            <p className="mt-1 text-[0.875rem] text-muted-foreground">{CONTACT.hours}<br />{CONTACT.email} · {CONTACT.city}</p>
+            <img src={PHOTOS.founder} alt="" loading="lazy" className="blob mt-9 hidden aspect-square w-64 object-cover lg:block" />
+          </div>
+          <BookingForm />
         </div>
       </section>
     </>

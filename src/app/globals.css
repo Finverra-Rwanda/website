@@ -3,22 +3,16 @@
 /* shadcn convention: dark: applies only under .dark, never from the OS setting */
 @custom-variant dark (&:is(.dark *));
 
+/* white-first palette: deep teal for ink and actions, yellow only as a hairline accent */
 :root {
-  /* brand: teal + yellow, taken from the current site and logo */
-  --teal-950: #011f28;
-  --teal-900: #023341;
-  --teal-700: #056173;
-  --sun: #ffec00;
-  --mist: #f3f9fb;
-
   --background: #ffffff;
-  --foreground: #06232c;
+  --foreground: #0d1b21;
   --card: #ffffff;
-  --card-foreground: #06232c;
-  --muted: #eef6f9;
-  --muted-foreground: #4f6b73;
-  --border: #d5e5eb;
-  --ring: #056173;
+  --card-foreground: #0d1b21;
+  --muted: #f5f7f8;
+  --muted-foreground: #55666e;
+  --border: #e6ebed;
+  --ring: #0a6e8a;
 }
 
 @theme inline {
@@ -30,65 +24,81 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-ring: var(--ring);
-  --color-teal-950: var(--teal-950);
-  --color-teal-900: var(--teal-900);
-  --color-teal-700: var(--teal-700);
-  --color-sun: var(--sun);
-  --color-mist: var(--mist);
-  --font-sans: var(--font-body);
-  --font-display: var(--font-head);
-  --font-hand: var(--font-script), cursive;
+  --color-brand: #023341;
+  --color-accent: #0a6e8a;
+  --color-leaf: #11805f;
+  --color-mint: #e7f7f0;
+  --color-sun: #ffec00;
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-accent), Georgia, serif;
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body { background: var(--background); color: var(--foreground); }
-h1, h2, h3 { font-family: var(--font-head), sans-serif; text-wrap: balance; }
-select option { color: #06232c; }
+h1, h2, h3 { text-wrap-style: balance; }
+p { text-wrap-style: pretty; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.on-dark :focus-visible { outline-color: #fff; }
+/* form fields show focus on their underline instead of a rectangle around them */
+.field-line:focus { border-bottom-color: #11805f; box-shadow: 0 0.1875rem 0 0 #ffec00; }
+/* transparent, not none: Windows high-contrast mode still draws it */
+.field-line:focus-visible { outline-color: transparent; }
 
-:focus-visible { outline: 2px solid var(--teal-700); outline-offset: 3px; }
-.on-dark :focus-visible { outline-color: var(--sun); }
+/*
+ * Same page on every computer. On desktops the whole design scales with the window, taking the
+ * 1792 x 970 window it was designed in as 100%. The height term only matters in very wide, short
+ * windows. Floor: text stays readable. Sizes must be written in rem, not px, or they will not follow.
+ */
+@media (min-width: 64rem) and (pointer: fine) {
+  html { font-size: clamp(12.8px, min(0.8929vw, 1.95vh), 23.2px); }
+}
 
-/* quiet fade-up as sections enter; browsers without support just show the content */
+/* green glass: sits under the live shader, and replaces it on phones and older browsers */
+.flutes {
+  background:
+    /* each flute: bright edge, soft fade, faint shade, a hint of yellow, then a crisp seam */
+    repeating-linear-gradient(121deg, rgb(255 255 255 / .88) 0, rgb(255 255 255 / .35) .75rem, rgb(255 255 255 / 0) 2rem, rgb(10 110 138 / .09) 3.3125rem, rgb(255 236 0 / .14) 3.4375rem, rgb(255 255 255 / .88) 3.5rem),
+    radial-gradient(75% 55% at 90% 18%, rgb(47 189 139 / .46), transparent 72%),
+    radial-gradient(70% 55% at 65% 95%, rgb(20 151 172 / .28), transparent 72%),
+    radial-gradient(55% 45% at 0% 64%, rgb(88 207 166 / .32), transparent 72%),
+    linear-gradient(160deg, #f8fdfb 0%, #e2f5ec 50%, #eef9f8 100%);
+  background-size: 100% 100%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift { to { background-position: 0 0, 100% 40%, 20% 100%, 60% 0, 0 0; } }
+
+/* soft colour wash used behind plain sections, so nothing is flat white for long */
+.wash { background: radial-gradient(50% 60% at 100% 0, rgb(47 189 139 / .13), transparent 70%), radial-gradient(45% 55% at 0 100%, rgb(20 151 172 / .1), transparent 70%); }
+
+.text-gradient { background: linear-gradient(95deg, #0a6e8a, #12936d 60%, #18a878); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+
+/* slowly changing organic shape for photographs */
+.blob { border-radius: 58% 42% 46% 54% / 48% 56% 44% 52%; animation: blob 14s ease-in-out infinite alternate; }
+@keyframes blob { 50% { border-radius: 44% 56% 60% 40% / 55% 43% 57% 45%; } 100% { border-radius: 52% 48% 38% 62% / 42% 50% 50% 58%; } }
+
+.float { animation: float 6s ease-in-out infinite alternate; }
+@keyframes float { to { transform: translateY(-10px); } }
+.spin-slow { animation: spin 60s linear infinite; transform-origin: center; }
+@keyframes spin { to { rotate: 360deg; } }
+.travel { animation: travel 7.2s linear infinite; }
+@keyframes travel { to { stroke-dashoffset: -100; } }
+.flow-line { stroke-dasharray: 1.2 1.6; animation: flow 2.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -5.6; } }
+.rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+/* the yellow swipe draws itself under "Trust" */
+.swipe { animation: swipe .8s cubic-bezier(.2,.8,.2,1) .7s both; transform-origin: left; }
+@keyframes swipe { from { scale: 0 1; } }
+.fade-in { animation: rise .5s cubic-bezier(.2,.8,.2,1) both; }
+
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
+    .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }
   }
 }
-@keyframes reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
-
-/* shapes taken from the logo's cut pieces */
-.facet { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
-.facet:focus-visible { clip-path: none; } /* never clip the focus ring */
-.tri { clip-path: polygon(62% 0, 100% 100%, 0 100%); display: inline-block; }
-.facet-edge { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 62% 100%, 0 calc(100% - 8px)); }
-.facet-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3vw), 64% 100%, 0 calc(100% - 1.5vw)); }
-.facet-top { clip-path: polygon(0 3vw, 36% 0, 100% 1.5vw, 100% 100%, 0 100%); }
-
-.hero-glow { background: radial-gradient(60% 55% at 72% 48%, rgb(10 110 138 / .5), transparent 70%); }
-.paper { background-color: #f3efe2; background-image: radial-gradient(rgb(2 51 65 / .09) 1px, transparent 1.3px); background-size: 18px 18px; }
-
-.rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
-.line-in { animation: line-in .7s ease both; }
-@keyframes line-in { from { opacity: 0; } to { opacity: 1; } }
-.shard-in { animation: shard-in 1.2s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes shard-in { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } to { opacity: 1; transform: none; } }
-
-/* perforated postage-stamp edge; stamp sizes are multiples of 12px so the holes line up */
-.stamp {
-  mask:
-    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
-    radial-gradient(circle 4px, transparent 95%, #000) -6px -6px / 12px 12px;
-}
+@keyframes reveal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
 }
-
-/* trail markers sit on the path on wide screens, on the left rail on phones */
-@media (min-width: 768px) { [data-node] { left: var(--x) !important; } }

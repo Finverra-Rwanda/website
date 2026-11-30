@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* shadcn convention: dark: applies only under .dark, never from the OS setting */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* brand: teal + yellow, taken from the current site and logo */
+  --teal-950: #011f28;
+  --teal-900: #023341;
+  --teal-700: #056173;
+  --sun: #ffec00;
+  --mist: #f3f9fb;
+
+  --background: #ffffff;
+  --foreground: #06232c;
+  --card: #ffffff;
+  --card-foreground: #06232c;
+  --muted: #eef6f9;
+  --muted-foreground: #4f6b73;
+  --border: #d5e5eb;
+  --ring: #056173;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-teal-950: var(--teal-950);
+  --color-teal-900: var(--teal-900);
+  --color-teal-700: var(--teal-700);
+  --color-sun: var(--sun);
+  --color-mist: var(--mist);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-head);
+  --font-hand: var(--font-script), cursive;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+body { background: var(--background); color: var(--foreground); }
+h1, h2, h3 { font-family: var(--font-head), sans-serif; text-wrap: balance; }
+select option { color: #06232c; }
+
+:focus-visible { outline: 2px solid var(--teal-700); outline-offset: 3px; }
+.on-dark :focus-visible { outline-color: var(--sun); }
+
+/* quiet fade-up as sections enter; browsers without support just show the content */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+
+/* shapes taken from the logo's cut pieces */
+.facet { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+.facet:focus-visible { clip-path: none; } /* never clip the focus ring */
+.tri { clip-path: polygon(62% 0, 100% 100%, 0 100%); display: inline-block; }
+.facet-edge { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 62% 100%, 0 calc(100% - 8px)); }
+.facet-bottom { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3vw), 64% 100%, 0 calc(100% - 1.5vw)); }
+.facet-top { clip-path: polygon(0 3vw, 36% 0, 100% 1.5vw, 100% 100%, 0 100%); }
+
+.hero-glow { background: radial-gradient(60% 55% at 72% 48%, rgb(10 110 138 / .5), transparent 70%); }
+.paper { background-color: #f3efe2; background-image: radial-gradient(rgb(2 51 65 / .09) 1px, transparent 1.3px); background-size: 18px 18px; }
+
+.rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+.line-in { animation: line-in .7s ease both; }
+@keyframes line-in { from { opacity: 0; } to { opacity: 1; } }
+.shard-in { animation: shard-in 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes shard-in { from { opacity: 0; transform: translate(var(--dx), var(--dy)); } to { opacity: 1; transform: none; } }
+
+/* perforated postage-stamp edge; stamp sizes are multiples of 12px so the holes line up */
+.stamp {
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 8px) calc(100% - 8px) no-repeat,
+    radial-gradient(circle 4px, transparent 95%, #000) -6px -6px / 12px 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+/* trail markers sit on the path on wide screens, on the left rail on phones */
+@media (min-width: 768px) { [data-node] { left: var(--x) !important; } }

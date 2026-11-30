@@ -9,7 +9,6 @@ export type Project = {
   location: string;
   image: string;
   reference: string;
-  sample?: boolean;
 };
 
 export type TeamPerson = {

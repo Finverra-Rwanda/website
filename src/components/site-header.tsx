@@ -1,152 +1,141 @@
 "use client";
 
-import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll } from "motion/react";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { ArrowRight, ArrowUpRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CONTACT, NAV, PHOTOS } from "@/lib/content";
+import { preload } from "react-dom";
+import { CONTACT, NAV, PHOTOS, SIGN_IN_URL } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { RollLink } from "./ui-bits";
 
-const PANELS: Record<string, { title: string; note: string; href: string; photo: string }[]> = {
+/** The logo in teal for white backgrounds; same artwork as the original. */
+export function Logo({ className }: { className?: string }) {
+  return <Image src="/logo-finverra-ink.png" alt="Finverra, Finance with Trust" width={124} height={52} className={cn("h-[3.25rem] w-[7.75rem]", className)} />;
+}
+
+const LINKS = NAV.filter((n) => n.href !== "/");
+
+type Item = { title: string; text: string; href: string; image: string };
+const MENUS: Record<string, Item[]> = {
   "/services": [
-    { title: "INKINGI", note: "Facility", href: "/services#inkingi", photo: PHOTOS.skyline },
-    { title: "HAMWE", note: "Cooperation", href: "/services#hamwe", photo: PHOTOS.aerial },
+    { title: "INKINGI Facility", text: "Inkingi means “pillar”", href: "/services#inkingi", image: PHOTOS.skyline },
+    { title: "HAMWE Cooperation", text: "Hamwe means “together”", href: "/services#hamwe", image: PHOTOS.aerial },
   ],
-  "/join": [
-    { title: "Entrepreneur", note: "Build & grow", href: "/join#entrepreneur", photo: PHOTOS.sunrise },
-    { title: "Investor", note: "Invest with trust", href: "/join#investor", photo: PHOTOS.skyline },
+  "/invest-in": [
+    { title: "Browse projects", text: "Public briefs of reviewed projects", href: "/invest-in", image: PHOTOS.founder },
+    { title: "Access levels", text: "Public, free trial and full access", href: "/invest-in#access", image: PHOTOS.meeting },
   ],
 };
 
-/** Link text that rolls over to a yellow copy on hover. */
-function Roll({ children }: { children: string }) {
-  return (
-    <span className="relative block overflow-hidden leading-6">
-      <span className="block transition-transform duration-300 group-hover:-translate-y-full">{children}</span>
-      <span aria-hidden="true" className="absolute inset-x-0 top-full block text-sun transition-transform duration-300 group-hover:-translate-y-full">{children}</span>
-    </span>
-  );
-}
+const thumb = (image: string) => image.replace("w=1200", "w=240");
 
 export function SiteHeader() {
+  // fetched ahead, so the photos are already there the first time a dropdown opens
+  for (const item of Object.values(MENUS).flat()) preload(thumb(item.image), { as: "image", fetchPriority: "low" });
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const [panel, setPanel] = useState<string | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const [away, setAway] = useState(false);
-  const [solid, setSolid] = useState(false);
-  const { scrollY, scrollYProgress } = useScroll();
-
-  // step aside while reading down, come back on the first scroll up
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const delta = y - (scrollY.getPrevious() ?? 0);
-    setSolid(y > 30);
-    if (Math.abs(delta) > 3) {
-      setAway(y > 240 && delta > 0);
-      setPanel(null);
-    }
-  });
+  const close = () => { setOpen(false); setMenu(null); };
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
   }, [open]);
 
-  const shut = () => { setOpen(false); setPanel(null); };
-  const marker = hover ?? NAV.find((n) => n.href === path)?.href ?? null;
-
   return (
     <MotionConfig reducedMotion="user">
-      <header
-        onKeyDown={(e) => e.key === "Escape" && shut()}
-        onMouseLeave={() => { setPanel(null); setHover(null); }}
-        className={cn("on-dark fixed inset-x-0 top-0 z-50 text-white transition-transform duration-500 focus-within:translate-y-0", away && !open && "-translate-y-[calc(100%+1.5rem)]")}
-      >
-        <div aria-hidden="true" className={cn("facet-edge absolute inset-x-0 top-0 -z-10 h-[calc(100%+18px)] bg-teal-950/92 backdrop-blur-md transition-opacity duration-300", solid || panel ? "opacity-100" : "opacity-0")} />
-        <motion.div aria-hidden="true" style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 top-0 h-[3px] origin-left bg-sun" />
-
-        <nav aria-label="Main" className="relative z-20 mx-auto flex h-24 max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-10">
-          <Link href="/" onClick={shut} className="shrink-0">
-            <Image src="/logo-finverra.png" alt="Finverra, Finance with Trust: home" width={163} height={68} loading="eager" />
-          </Link>
-
-          <ul className="hidden items-center gap-8 xl:flex">
-            {NAV.filter((n) => n.href !== "/").map((n) => (
-              <li key={n.href} className="relative">
-                <Link
-                  href={n.href}
-                  onClick={shut}
-                  onMouseEnter={() => { setHover(n.href); setPanel(PANELS[n.href] ? n.href : null); }}
-                  aria-current={path === n.href ? "page" : undefined}
-                  className="group block py-3 text-[15px] font-medium"
-                >
-                  <Roll>{n.label}</Roll>
-                </Link>
-                {marker === n.href && (
-                  <motion.span layoutId="nav-facet" aria-hidden="true" className="absolute -bottom-1 left-1/2 -ml-2 h-2.5 w-4 bg-sun [clip-path:polygon(50%_0,100%_100%,0_100%)]" transition={{ type: "spring", stiffness: 420, damping: 32 }} />
-                )}
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-5">
-            <Link href="/join" onClick={shut} onMouseEnter={() => { setHover(null); setPanel("/join"); }} className="group hidden items-center sm:flex">
-              <span className="facet flex min-h-12 items-center gap-3 bg-sun pl-6 pr-5 font-display text-base font-bold text-teal-900">
-                Join Now <ArrowUpRight aria-hidden="true" className="size-5 transition-transform duration-300 group-hover:rotate-45" />
-              </span>
+      <header onKeyDown={(e) => e.key === "Escape" && close()} className="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
+        <div
+          onMouseLeave={() => { setMenu(null); setHover(null); }}
+          className="on-dark pointer-events-auto relative z-20 mx-auto max-w-[75rem] rounded-[2rem] bg-brand text-white shadow-[0_1.125rem_2.5rem_-1.25rem_rgba(2,51,65,0.75)] ring-1 ring-white/10"
+        >
+          <nav aria-label="Main" className="flex h-16 items-center justify-between gap-3 pl-5 pr-2.5">
+            <Link href="/" onClick={close} className="shrink-0 rounded-full">
+              <Image src="/logo-finverra.png" alt="Finverra, Finance with Trust" width={105} height={44} loading="eager" className="h-[2.75rem] w-[6.5625rem]" />
             </Link>
-            <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} className="relative size-11 xl:hidden">
-              <span className={cn("absolute left-1.5 h-0.5 w-8 bg-white transition-all duration-300", open ? "top-[21px] rotate-45" : "top-4")} />
-              <span className={cn("absolute right-1.5 h-0.5 bg-sun transition-all duration-300", open ? "left-1.5 top-[21px] w-8 -rotate-45" : "top-[27px] w-5")} />
-            </button>
-          </div>
-        </nav>
 
-        <AnimatePresence>
-          {panel && !open && (
-            <motion.div key="panel" initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="absolute inset-x-0 top-full hidden bg-teal-950 xl:block">
-              <ul className="mx-auto grid max-w-[90rem] grid-cols-2 gap-1 px-10 pb-8 pt-3">
-                {PANELS[panel].map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} onClick={shut} className="group relative block h-52 overflow-hidden">
-                      <span aria-hidden="true" className="absolute inset-0 bg-cover bg-center opacity-45 transition duration-700 group-hover:scale-105 group-hover:opacity-85" style={{ backgroundImage: `url("${item.photo}")` }} />
-                      <span className="absolute inset-x-6 bottom-5 flex items-end justify-between gap-4 [text-shadow:0_2px_20px_rgba(1,31,40,.9)]">
-                        <span>
-                          <span className="block text-sm font-semibold text-sun">{item.note}</span>
-                          <span className="block font-display text-6xl font-extrabold tracking-tight">{item.title}</span>
-                        </span>
-                        <ArrowUpRight aria-hidden="true" className="size-12 shrink-0 text-sun transition-transform duration-300 group-hover:rotate-45" />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            <ul className="hidden items-center lg:flex">
+              {LINKS.map((n) => (
+                <li
+                  key={n.href}
+                  className="relative"
+                  onMouseEnter={() => { setHover(n.href); setMenu(MENUS[n.href] ? n.href : null); }}
+                  onMouseLeave={() => setMenu(null)}
+                  onFocus={() => setMenu(MENUS[n.href] ? n.href : null)}
+                  onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMenu(null); }}
+                >
+                  {hover === n.href && <motion.span layoutId="nav-hover" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
+                  <Link
+                    href={n.href}
+                    onClick={close}
+                    aria-current={path === n.href ? "page" : undefined}
+                    className="relative flex min-h-10 items-center gap-1 px-2.5 text-[0.8125rem] font-medium text-white/80 transition-colors hover:text-white aria-[current=page]:text-white xl:px-3.5 xl:text-[0.84375rem]"
+                  >
+                    {n.label}
+                    {MENUS[n.href] && <ChevronDown aria-hidden="true" size="0.8125rem" className={cn("transition-transform duration-300", menu === n.href && "rotate-180 text-sun")} />}
+                  </Link>
+                  {path === n.href && <motion.span layoutId="nav-here" aria-hidden="true" className="absolute inset-x-3 -bottom-0.5 h-[0.1875rem] rounded-full bg-sun" />}
+                  <AnimatePresence>
+                    {menu === n.href && !open && (
+                      // the top padding keeps the pointer "inside" while it travels down to the panel
+                      <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="absolute left-1/2 top-full w-[18rem] -translate-x-1/2 pt-[1.125rem]">
+                        <ul className="rounded-[1.5rem] bg-brand p-2 shadow-[0_1.375rem_2.5rem_-1.125rem_rgba(2,51,65,0.6)] ring-1 ring-white/10">
+                          {MENUS[n.href].map((item) => (
+                            <li key={item.href}>
+                              <Link href={item.href} onClick={close} className="group flex items-center gap-3 rounded-[1.125rem] p-2 transition-colors hover:bg-white/10">
+                                <span aria-hidden="true" className="size-11 shrink-0 rounded-full bg-white/10 bg-cover bg-center" style={{ backgroundImage: `url("${thumb(item.image)}")` }} />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-[0.84375rem] font-semibold tracking-tight">{item.title}</span>
+                                  <span className="block text-[0.75rem] leading-snug text-white/65">{item.text}</span>
+                                </span>
+                                <ArrowUpRight aria-hidden="true" size="1rem" className="shrink-0 text-sun transition-transform duration-300 group-hover:rotate-45" />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              ))}
+            </ul>
+
+            <div onMouseEnter={() => setHover(null)} className="flex items-center gap-3">
+              <RollLink href="/join" look="sun" className="hidden sm:inline-flex">Join Now</RollLink>
+              <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"} className="relative size-11 shrink-0 rounded-full bg-white/10 lg:hidden">
+                <span className={cn("absolute left-3 h-0.5 w-5 rounded bg-white transition-all duration-300", open ? "top-[1.3125rem] rotate-45" : "top-[1.0625rem]")} />
+                <span className={cn("absolute right-3 h-0.5 rounded bg-sun transition-all duration-300", open ? "left-3 top-[1.3125rem] w-5 -rotate-45" : "top-[1.5625rem] w-3.5")} />
+              </button>
+            </div>
+          </nav>
+        </div>
 
         <AnimatePresence>
           {open && (
             <motion.div
               id="mobile-menu"
-              initial={{ clipPath: "polygon(100% 0, 100% 0, 100% 0)" }}
-              animate={{ clipPath: "polygon(-150% 0, 100% 0, 100% 250%)" }}
-              exit={{ clipPath: "polygon(100% 0, 100% 0, 100% 0)" }}
-              transition={{ duration: 0.65, ease: [0.76, 0, 0.24, 1] }}
-              className="fixed inset-0 z-10 flex h-dvh flex-col overflow-y-auto bg-teal-950 px-6 pb-8 pt-28 xl:hidden"
+              initial={{ clipPath: "circle(0% at calc(100% - 42px) 44px)" }}
+              animate={{ clipPath: "circle(150% at calc(100% - 42px) 44px)" }}
+              exit={{ clipPath: "circle(0% at calc(100% - 42px) 44px)" }}
+              transition={{ duration: 0.6, ease: [0.7, 0, 0.2, 1] }}
+              className="on-dark pointer-events-auto fixed inset-0 z-10 flex h-dvh flex-col overflow-y-auto bg-brand px-6 pb-8 pt-28 text-white lg:hidden"
             >
               <ul>
                 {[...NAV, { href: "/join", label: "Join Now" }].map((n, i) => (
-                  <motion.li key={n.href} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.06 }} className="border-b border-white/10">
-                    <Link href={n.href} onClick={shut} aria-current={path === n.href ? "page" : undefined} className="flex items-center justify-between gap-3 py-3.5 font-display text-[clamp(1.5rem,7vw,2.5rem)] font-bold leading-tight aria-[current=page]:text-sun">
-                      {n.label} <ArrowUpRight aria-hidden="true" className="size-6 shrink-0 text-sun" />
+                  <motion.li key={n.href} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18 + i * 0.05 }} className="border-b border-white/12">
+                    <Link href={n.href} onClick={close} aria-current={path === n.href ? "page" : undefined} className="flex items-center justify-between gap-3 py-3.5 text-[1.25rem] font-medium tracking-tight aria-[current=page]:text-sun">
+                      {n.label}<ArrowRight aria-hidden="true" className="size-5 shrink-0 text-sun" />
                     </Link>
                   </motion.li>
                 ))}
               </ul>
-              <a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className="mt-auto pt-8 font-display text-2xl font-bold text-sun">{CONTACT.phone}</a>
+              <div className="mt-auto space-y-3 pt-8 text-[0.875rem]">
+                <p className="flex gap-6 font-semibold"><a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`}>{CONTACT.phone}</a><Link href={SIGN_IN_URL} onClick={close}>Sign in</Link></p>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

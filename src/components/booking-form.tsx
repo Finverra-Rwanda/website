@@ -1,15 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { API_URL, CONTACT } from "@/lib/content";
+import { API_URL, CONTACT, MEETING_TYPES } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { btnSun } from "./ui-bits";
+import { choice, field, radioDot, RollLabel, rollPill } from "./ui-bits";
 
-const TYPES = ["Business Consultation", "Investment Discussion", "Project Evaluation", "Partnership Meeting"];
 const FORMATS = ["Onsite", "Virtual", "Phone Call"];
-
-// an inline blank in a sentence: just an underline that turns yellow when active
-const blank = "mx-1 inline-block min-h-12 max-w-full rounded-none border-0 border-b-[3px] border-white/35 bg-transparent px-1 align-baseline font-bold text-sun outline-offset-4 placeholder:font-normal placeholder:text-white/40 focus:border-sun [color-scheme:dark]";
 
 const localToday = () => {
   const d = new Date();
@@ -74,43 +70,72 @@ export function BookingForm() {
   }
 
   return (
-    <form onSubmit={submit}>
-      {/* the booking form reads as one sentence the visitor completes */}
-      <div className="font-display text-[clamp(1.35rem,2.9vw,2.25rem)] font-medium leading-[2.35] text-white">
-        Hello FINVERRA, I’d like a
-        <select name="meeting_type" required defaultValue="" aria-label="Meeting type" className={blank}>
-          <option value="" disabled>kind of meeting</option>
-          {TYPES.map((t) => <option key={t}>{t}</option>)}
-        </select>
-        <select name="meeting_format" required defaultValue="" aria-label="Meeting format" className={blank}>
-          <option value="" disabled>how we meet</option>
-          {FORMATS.map((f) => <option key={f}>{f}</option>)}
-        </select>
-        on
-        <input type="date" name="date" required aria-label="Date" value={date} onChange={(e) => { setDate(e.target.value); setNote(null); }} ref={(el) => { if (el) el.min = localToday(); }} className={cn(blank, "w-[8.4em]")} />
-        at
-        {API_URL ? (
-          <select name="time" required aria-label="Time" disabled={!slots?.length} className={blank}>
-            <option value="">{!date ? "choose a date first" : !slots ? "loading times…" : slots.length ? "choose a time" : "no open times"}</option>
-            {slots?.map((s) => <option key={s}>{s}</option>)}
-          </select>
-        ) : (
-          <input type="time" name="time" required aria-label="Time" min="09:00" max="17:00" className={cn(blank, "w-[6.2em]")} />
-        )}
-        . My name is
-        <input name="names" required maxLength={120} autoComplete="name" placeholder="your full name" aria-label="Full name" className={cn(blank, "w-[11em]")} />
-        and you can reach me on
-        <input name="phone" type="tel" required maxLength={30} autoComplete="tel" placeholder="phone number" aria-label="Phone number" className={cn(blank, "w-[9em]")} />
-        or at
-        <input name="email" type="email" required maxLength={160} autoComplete="email" placeholder="email address" aria-label="Email address" className={cn(blank, "w-[13em]")} />.
+    <form onSubmit={submit} className="space-y-5">
+      <fieldset>
+        <legend className="text-[0.8125rem] font-semibold">What would you like to discuss?</legend>
+        <div className="mt-2 grid gap-x-8 sm:grid-cols-2">
+          {MEETING_TYPES.map((t) => (
+            <label key={t.name} className={cn(choice, "border-b border-brand/10 py-3")}>
+              <input type="radio" name="meeting_type" value={t.name} required className="sr-only" />
+              <span aria-hidden="true" className={radioDot} />
+              <span>
+                <span className="block text-[0.875rem] font-semibold text-brand">{t.name}</span>
+                <span className="mt-0.5 block text-[0.78125rem] leading-snug text-muted-foreground">{t.text}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="text-[0.8125rem] font-semibold">How should we meet?</legend>
+        <div className="mt-2 flex flex-wrap gap-x-9">
+          {FORMATS.map((f) => (
+            <label key={f} className={cn(choice, "min-h-11 items-center text-[0.875rem] font-medium [&>span]:mt-0")}>
+              <input type="radio" name="meeting_format" value={f} required className="sr-only" />
+              <span aria-hidden="true" className={radioDot} />
+              {f}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        <label className="text-[0.8125rem] font-semibold">
+          Date
+          <input type="date" name="date" required value={date} onChange={(e) => { setDate(e.target.value); setNote(null); }} ref={(el) => { if (el) el.min = localToday(); }} className={field} />
+        </label>
+        <label className="text-[0.8125rem] font-semibold">
+          Time (Kigali)
+          {API_URL ? (
+            <select name="time" required disabled={!slots?.length} className={field}>
+              <option value="">{!date ? "Choose a date first" : !slots ? "Loading times…" : slots.length ? "Choose a time" : "No open times this day"}</option>
+              {slots?.map((s) => <option key={s}>{s}</option>)}
+            </select>
+          ) : (
+            <input type="time" name="time" required min="09:00" max="17:00" className={field} />
+          )}
+        </label>
+        <label className="text-[0.8125rem] font-semibold">
+          Full name
+          <input name="names" required maxLength={120} autoComplete="name" className={field} />
+        </label>
+        <label className="text-[0.8125rem] font-semibold">
+          Phone number
+          <input name="phone" type="tel" required maxLength={30} autoComplete="tel" className={field} />
+        </label>
+        <label className="text-[0.8125rem] font-semibold sm:col-span-2">
+          Email address
+          <input name="email" type="email" required maxLength={160} autoComplete="email" className={field} />
+        </label>
+        <label className="text-[0.8125rem] font-semibold sm:col-span-2">
+          Message <span className="font-normal text-muted-foreground">(optional)</span>
+          <textarea name="message" rows={3} maxLength={1800} className={cn(field, "h-auto resize-y py-2")} />
+        </label>
       </div>
-      <label className="mt-6 block text-base text-white/70">
-        Anything else we should know? (optional)
-        <textarea name="message" rows={2} maxLength={1800} className="mt-2 block w-full max-w-3xl border-0 border-b-[3px] border-white/35 bg-transparent py-2 text-lg text-white focus:border-sun" />
-      </label>
-      <div className="mt-10 flex flex-wrap items-center gap-6">
-        <button type="submit" disabled={sending} className={cn(btnSun, "px-10 text-lg disabled:opacity-60")}>{sending ? "Sending…" : "Request appointment"}</button>
-        <p role="status" className={cn("max-w-md text-sm font-medium", note?.error ? "text-red-300" : "text-sun")}>{note?.text}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <button type="submit" disabled={sending} className={cn(rollPill("dark"), "disabled:opacity-60")}>
+          <RollLabel>{sending ? "Sending…" : "Request appointment"}</RollLabel>
+        </button>
+        <p role="status" className={cn("max-w-sm text-[0.8125rem] font-medium", note?.error ? "text-red-700" : "text-accent")}>{note?.text}</p>
       </div>
     </form>
   );

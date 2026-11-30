@@ -2,12 +2,13 @@
 
 /**
  * Lanyard Team — a team section where every member hangs on a lanyard.
- * Drag a badge and let go, brush past it, or click to flip it for the bio.
+ * Drag a badge and let go, or click to flip it for the bio.
  * RTL-ready, keyboard accessible, respects prefers-reduced-motion.
  * © El Mehdi Sekrare — MIT.
  *
  * FINVERRA changes: lucide icons, readable ink on light accents (brand yellow),
- * and badges let touch swipes through when the row scrolls on small screens.
+ * badges let touch swipes through when the row scrolls on small screens, calm motion
+ * (slow, no bounce, no brush-to-swing) and sizes that follow the page scale.
  */
 import * as React from "react";
 import { ArrowUpRight, RotateCw } from "lucide-react";
@@ -58,8 +59,8 @@ const DEFAULT_LABELS: LanyardLabels = {
   access: "All access",
 };
 
-// FINVERRA brand: teals + logo yellow
-const PALETTE = ["#023341", "#ffec00", "#056173", "#0a6e8a"];
+// FINVERRA brand teals
+const PALETTE = ["#023341", "#056173", "#0a6e8a", "#0b4a5a"];
 const DARK_INK = "#023341";
 
 /** Dark ink on light accents, white on dark ones. Expects #rrggbb. */
@@ -98,17 +99,18 @@ function initials(name: string) {
 }
 
 // ---------- physics constants ----------
-const GRAVITY = 2600; // px/s², tuned for a ~1.4 s swing on a 150 px strap
-const SWING_DAMP = 0.85;
+// damping is high on purpose: a badge moves once, slowly, and comes to rest
+const GRAVITY = 1100; // px/s²
+const SWING_DAMP = 5;
 const HINGE_K = 95;
-const HINGE_DAMP = 7;
+const HINGE_DAMP = 19;
 const STRETCH_K = 260;
-const STRETCH_DAMP = 16;
-const FLIP_K = 170;
-const FLIP_DAMP = 2 * Math.sqrt(FLIP_K) * 0.72;
+const STRETCH_DAMP = 32;
+const FLIP_K = 55;
+const FLIP_DAMP = 2 * Math.sqrt(FLIP_K); // critical: no overshoot
 const DROP_K = 110;
 const DROP_DAMP = 2 * Math.sqrt(DROP_K) * 0.5;
-const MAX_ANGLE = 1.25;
+const MAX_ANGLE = 0.35;
 const RAIL_Y = 18;
 
 type Sim = {
@@ -239,10 +241,12 @@ export function LanyardTeam({
     const el = stageRef.current;
     if (!el) return;
     const measure = (width: number) => {
-      const minCol = 168;
+      // the page scales by its root font size, so the pixel limits scale with it
+      const unit = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+      const minCol = 168 * unit;
       const scroll = count * minCol > width;
       const colW = scroll ? minCol : width / Math.max(1, count);
-      const cardW = Math.round(clamp(colW * 0.8, 132, 212));
+      const cardW = Math.round(clamp(colW * 0.76, 132 * unit, 190 * unit));
       setLayout((p) =>
         p.ready && Math.abs(p.colW - colW) < 0.5 && p.cardW === cardW && p.scroll === scroll
           ? p
@@ -264,12 +268,12 @@ export function LanyardTeam({
     const c = cardEls.current[i];
     const inner = innerEls.current[i];
     const sheen = sheenEls.current[i];
-    const th = S.th[i] ?? 0, ph = S.ph[i] ?? 0, s = S.s[i] ?? 1, f = S.f[i] ?? 0, dy = S.dy[i] ?? 0, om = S.om[i] ?? 0;
+    const th = S.th[i] ?? 0, ph = S.ph[i] ?? 0, s = S.s[i] ?? 1, f = S.f[i] ?? 0, dy = S.dy[i] ?? 0;
     // CSS rotate() is clockwise; the physics angle is positive when the badge swings right
     if (g) g.style.transform = `translate3d(0,${dy.toFixed(2)}px,0) rotate(${(-th).toFixed(4)}rad)`;
     if (st) st.style.transform = `scaleY(${s.toFixed(4)})`;
     if (c) c.style.transform = `translate3d(-50%,${((s - 1) * L).toFixed(2)}px,0) rotate(${(-ph).toFixed(4)}rad)`;
-    if (inner) inner.style.transform = `perspective(900px) rotateY(${(f * 180 + clamp(-om * 7, -22, 22)).toFixed(2)}deg)`;
+    if (inner) inner.style.transform = `perspective(900px) rotateY(${(f * 180).toFixed(2)}deg)`;
     if (sheen) sheen.style.transform = `translate3d(${(-(th + ph) * 140).toFixed(1)}%,0,0)`;
   }, []);
 
@@ -296,7 +300,7 @@ export function LanyardTeam({
             S.th[i] = clamp(S.th[i] + S.om[i] * h, -MAX_ANGLE, MAX_ANGLE);
           }
           // card hinge at the clip lags behind the strap
-          const pa = -HINGE_K * S.ph[i] - HINGE_DAMP * S.pv[i] - S.acc[i] * 0.5;
+          const pa = -HINGE_K * S.ph[i] - HINGE_DAMP * S.pv[i] - S.acc[i] * 0.2;
           S.pv[i] += pa * h;
           S.ph[i] = clamp(S.ph[i] + S.pv[i] * h, -0.7, 0.7);
           // strap stretch springs back
@@ -427,7 +431,6 @@ export function LanyardTeam({
         S.f[i] = S.ft[i];
         paint(i);
       } else {
-        S.om[i] += (i % 2 ? -1 : 1) * 1.4; // a little twist when it flips
         kick();
       }
     },
@@ -436,13 +439,13 @@ export function LanyardTeam({
 
   const nudge = React.useCallback(
     (i: number, dir: number) => {
-      sim.current.om[i] += dir * 2.2;
+      sim.current.om[i] += dir * 0.8;
       kick();
     },
     [kick],
   );
 
-  // ---- pointer: drag, fling, brush ----
+  // ---- pointer: drag and click ----
   const anchorOf = (i: number) => {
     const col = colEls.current[i];
     if (!col) return null;
@@ -486,7 +489,7 @@ export function LanyardTeam({
     const prev = S.th[i];
     S.th[i] = th;
     S.om[i] = S.om[i] * 0.4 + ((th - prev) / dt) * 0.6;
-    S.s[i] = clamp(Math.hypot(dx, dy) / p.grab, 0.9, 1.22);
+    S.s[i] = clamp(Math.hypot(dx, dy) / p.grab, 0.97, 1.05);
     S.sv[i] = 0;
     p.lastT = now;
     p.lastX = e.clientX;
@@ -502,32 +505,10 @@ export function LanyardTeam({
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
     if (S.drag === i) {
       S.drag = -1;
-      S.om[i] = clamp(S.om[i], -9, 9);
+      S.om[i] = clamp(S.om[i], -1.2, 1.2);
       kick();
     } else if (!p.moved && e.type === "pointerup") {
       toggleFlip(i);
-    }
-  };
-
-  // brushing past a badge with the mouse pushes it
-  const brush = React.useRef({ x: 0, t: 0 });
-  const onStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || pointer.current.id >= 0 || live.current.reduced) return;
-    const now = performance.now();
-    const b = brush.current;
-    const vx = b.t ? (e.clientX - b.x) / Math.max(8, now - b.t) : 0; // px/ms
-    b.x = e.clientX;
-    b.t = now;
-    if (Math.abs(vx) < 0.05) return;
-    for (let i = 0; i < count; i++) {
-      const c = cardEls.current[i];
-      if (!c) continue;
-      const r = c.getBoundingClientRect();
-      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-        const L = live.current.lengths[i] ?? 120;
-        sim.current.om[i] = clamp(sim.current.om[i] + vx * 0.9 * (150 / L), -6, 6);
-        kick();
-      }
     }
   };
 
@@ -540,9 +521,9 @@ export function LanyardTeam({
       {(eyebrow || title || description) && (
         <header className="relative z-10 mx-auto flex max-w-2xl flex-col items-center gap-3 px-6 pt-14 text-center">
           {eyebrow && (
-            <p className="text-[11px] font-medium uppercase tracking-[0.24em] text-muted-foreground rtl:tracking-normal">{eyebrow}</p>
+            <p className="text-[0.6875rem] font-medium uppercase tracking-[0.24em] text-muted-foreground rtl:tracking-normal">{eyebrow}</p>
           )}
-          {title && <h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>}
+          {title && <h2 className="text-balance text-[1.5rem] font-medium tracking-tight sm:text-[1.75rem]">{title}</h2>}
           {description && <p className="text-pretty text-sm leading-relaxed text-muted-foreground sm:text-base">{description}</p>}
         </header>
       )}
@@ -551,7 +532,6 @@ export function LanyardTeam({
         ref={stageRef}
         role="list"
         aria-label={typeof title === "string" ? title : "Team"}
-        onPointerMove={onStagePointerMove}
         className={cx(
           "relative mt-6 w-full",
           layout.scroll ? "snap-x snap-mandatory overflow-x-auto overflow-y-hidden [scrollbar-width:none]" : "overflow-visible",
@@ -561,7 +541,7 @@ export function LanyardTeam({
         <div className="relative flex h-full" style={{ width: layout.scroll ? count * layout.colW : "100%" }}>
           {/* ceiling rail */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0" style={{ top: RAIL_Y - 4 }}>
-            <div className="h-[5px] w-full rounded-full bg-gradient-to-b from-foreground/20 via-foreground/10 to-foreground/25 shadow-[0_6px_14px_-6px_rgba(0,0,0,.35)]" />
+            <div className="h-[0.3125rem] w-full rounded-full bg-gradient-to-b from-foreground/20 via-foreground/10 to-foreground/25 shadow-[0_0.375rem_0.875rem_-0.375rem_rgba(0,0,0,.35)]" />
           </div>
 
           {members.map((m, i) => {
@@ -585,7 +565,7 @@ export function LanyardTeam({
                 {/* hook */}
                 <div
                   aria-hidden="true"
-                  className="absolute left-1/2 size-[11px] -translate-x-1/2 rounded-full border-2 border-foreground/30 bg-background"
+                  className="absolute left-1/2 size-[0.6875rem] -translate-x-1/2 rounded-full border-2 border-foreground/30 bg-background"
                   style={{ top: RAIL_Y - 7 }}
                 />
                 {/* pendulum: strap + card rotate around the hook */}
@@ -608,7 +588,7 @@ export function LanyardTeam({
                       strapEls.current[i] = el;
                     }}
                     aria-hidden="true"
-                    className="absolute top-0 overflow-hidden rounded-b-[3px] shadow-[inset_1px_0_0_rgba(255,255,255,.18),inset_-1px_0_0_rgba(0,0,0,.18)]"
+                    className="absolute top-0 overflow-hidden rounded-b-[0.1875rem] shadow-[inset_1px_0_0_rgba(255,255,255,.18),inset_-1px_0_0_rgba(0,0,0,.18)]"
                     style={{ left: -strapW / 2, width: strapW, height: L, background: accent, transformOrigin: "50% 0" }}
                   >
                     <span
@@ -670,7 +650,7 @@ export function LanyardTeam({
                         ref={(el) => {
                           faceEls.current[i] = [el, faceEls.current[i]?.[1] ?? null];
                         }}
-                        className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.1em] bg-card text-card-foreground shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)] ring-1 ring-black/5 [backface-visibility:hidden] dark:ring-white/10"
+                        className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.1em] bg-card text-card-foreground shadow-[0_1.125rem_2.5rem_-1.125rem_rgba(0,0,0,.45)] ring-1 ring-black/5 [backface-visibility:hidden] dark:ring-white/10"
                       >
                         <div
                           className="relative h-[27%] shrink-0 px-[0.9em] pt-[1.5em]"
@@ -761,7 +741,7 @@ export function LanyardTeam({
                         ref={(el) => {
                           faceEls.current[i] = [faceEls.current[i]?.[0] ?? null, el];
                         }}
-                        className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.1em] bg-card px-[0.9em] pb-[0.8em] pt-[1.5em] text-start text-card-foreground shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)] ring-1 ring-black/5 [backface-visibility:hidden] [transform:rotateY(180deg)] dark:ring-white/10"
+                        className="absolute inset-0 flex flex-col overflow-hidden rounded-[1.1em] bg-card px-[0.9em] pb-[0.8em] pt-[1.5em] text-start text-card-foreground shadow-[0_1.125rem_2.5rem_-1.125rem_rgba(0,0,0,.45)] ring-1 ring-black/5 [backface-visibility:hidden] [transform:rotateY(180deg)] dark:ring-white/10"
                       >
                         <div
                           aria-hidden="true"

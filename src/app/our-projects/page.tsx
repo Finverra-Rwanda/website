@@ -1,35 +1,39 @@
-/* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import { ArrowUpRight } from "lucide-react";
-import { btnTeal, display, PageHero, Pending, wrap } from "@/components/ui-bits";
-import { PHOTOS, PRODUCTS } from "@/lib/content";
+import { Check } from "lucide-react";
+import { ProductShowcase } from "@/components/sections";
+import { Accent, PageHero, Pending, RollLink, SectionHead, wrap } from "@/components/ui-bits";
+import { ACCOUNTS, PHOTOS } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Our Products" };
 
-// each picture is cut at a different angle, like the pieces of the logo
-const CUTS = ["[clip-path:polygon(0_8%,92%_0,100%_90%,6%_100%)]", "[clip-path:polygon(8%_0,100%_7%,94%_100%,0_91%)]"];
-
 export default function Products() {
   return (
     <>
-      <PageHero eyebrow="Our products" title={<>Brands, products <span className="text-sun">and technology.</span></>} photo={PHOTOS.skyline}>
-        What each one is for, and where to find it.
+      <PageHero label="Our products" title={<>Brands, products <Accent>and technology.</Accent></>} image={PHOTOS.review} actions={<><RollLink href="/our-projects#platform">The platform</RollLink><RollLink href="/our-projects#summit" look="light">CEO’s Summit</RollLink></>}>
+        A digital investment platform and an annual forum for business leaders.
       </PageHero>
-      <div className={`${wrap} py-28`}>
-        {PRODUCTS.map((p, i) => (
-          <article key={p.name} className="reveal relative mb-28 grid items-center lg:grid-cols-12">
-            <img src={p.image} alt="" loading="lazy" className={cn("aspect-[4/3] w-full object-cover lg:row-start-1 lg:col-span-8", CUTS[i % 2], i % 2 ? "lg:col-start-5" : "lg:col-start-1")} />
-            <div className={cn("relative z-10 -mt-10 mx-3 bg-sun p-7 sm:p-10 lg:row-start-1 lg:col-span-6 lg:m-0 lg:self-end", i % 2 ? "lg:col-start-1" : "lg:col-start-7", "facet")}>
-              <h2 className={cn(display, "text-[clamp(2rem,3.8vw,3.25rem)]")}>{p.name}</h2>
-              <p className="mt-4 leading-relaxed">{p.description}</p>
-              <p className="mt-4 font-display text-xl font-bold">{p.purpose}</p>
-              {p.link && <a href={p.link} className={cn(btnTeal, "mt-7")}>Visit platform <ArrowUpRight aria-hidden="true" className="size-5" /><span className="sr-only">: {p.name}</span></a>}
-            </div>
-          </article>
-        ))}
-        <p className="text-center"><Pending>other FINVERRA brands and products, with images and website links</Pending></p>
-      </div>
+      <section className={cn(wrap, "overflow-hidden py-24")}>
+        <ProductShowcase />
+        <p className="mt-14 text-center"><Pending>More FINVERRA brands and products will be added here.</Pending></p>
+      </section>
+      <section className="wash py-20">
+        <div className={wrap}>
+          <SectionHead label="Inside the platform" title={<>Built around what <Accent>each side needs</Accent></>} />
+          <div className="grid gap-12 md:grid-cols-2 md:gap-0 md:divide-x md:divide-brand/15">
+            {ACCOUNTS.map((a, i) => (
+              <article key={a.id} className={i ? "md:pl-14" : "md:pr-14"}>
+                <h3 className="text-[1.375rem] font-semibold tracking-tight text-brand">{a.title} workspace</h3>
+                <p className="mt-1.5 text-[0.90625rem] text-muted-foreground">{a.summary}</p>
+                <ul className="mt-6">
+                  {a.tools.map((t) => <li key={t} className="flex gap-3 border-t border-brand/12 py-3.5 text-[0.90625rem]"><Check aria-hidden="true" size="1.125rem" className="mt-0.5 shrink-0 text-leaf" />{t}</li>)}
+                </ul>
+                <div className="mt-5"><RollLink href={`/join#${a.id}`}>{`Join as ${a.title.toLowerCase()}`}</RollLink></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
   );
 }

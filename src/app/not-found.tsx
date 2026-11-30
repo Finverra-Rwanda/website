@@ -1,12 +1,10 @@
-import Link from "next/link";
-import { btnSun, display } from "@/components/ui-bits";
-import { cn } from "@/lib/utils";
+import { RollLink } from "@/components/ui-bits";
 
 export default function NotFound() {
   return (
-    <section className="on-dark grid min-h-dvh place-content-center justify-items-center bg-teal-900 px-5 text-center text-white">
-      <h1 className={cn(display, "text-6xl")}>Page not found</h1>
-      <Link href="/" className={cn(btnSun, "mt-8")}>Back to home</Link>
+    <section className="flutes grid min-h-[70dvh] place-content-center justify-items-center px-5 pt-28 text-center">
+      <h1 className="text-[2rem] font-medium tracking-tight">Page not found</h1>
+      <div className="mt-6"><RollLink href="/">Back to home</RollLink></div>
     </section>
   );
 }

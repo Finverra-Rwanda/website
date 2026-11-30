@@ -1,42 +1,50 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CONTACT, NAV, PLATFORM_URL } from "@/lib/content";
-import { display } from "./ui-bits";
+import { Logo } from "./site-header";
+import { wrap } from "./ui-bits";
 
 export function SiteFooter() {
-  const tel = `tel:${CONTACT.phone.replace(/\s+/g, "")}`;
+  const link = "text-muted-foreground transition-colors hover:text-leaf";
+  const head = "text-[0.8125rem] font-bold text-brand";
   return (
-    <footer className="on-dark overflow-hidden bg-teal-950 text-white/75">
-      <div className="mx-auto max-w-[90rem] px-5 pt-20 sm:px-10">
-        <p className={`${display} text-[clamp(3.5rem,13.5vw,12rem)] text-white`}>
-          Finance with <span className="text-sun">Trust.</span>
-        </p>
-        <div className="mt-14 grid gap-12 border-t border-white/15 py-12 md:grid-cols-[1.2fr_1.4fr_1fr]">
-          <div>
-            <Image src="/logo-finverra.png" alt="Finverra" width={180} height={75} />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed">Helping innovative and impactful businesses in Rwanda access funding and professional support for their growth.</p>
-          </div>
-          <nav aria-label="Footer">
-            <ul className="grid gap-x-8 gap-y-3 font-display text-lg font-bold text-white sm:grid-cols-2">
-              {[...NAV, { href: "/join", label: "Join Now" }, { href: "/#book", label: "Book an Appointment" }].map((n) => (
-                <li key={n.href}><Link href={n.href} className="hover:text-sun">{n.label}</Link></li>
-              ))}
-            </ul>
-          </nav>
-          <address className="space-y-3 text-sm not-italic">
-            <a href={tel} className="block font-display text-2xl font-bold text-sun">{CONTACT.phone}</a>
-            <a href={`mailto:${CONTACT.email}`} className="block hover:text-sun">{CONTACT.email}</a>
-            <p>{CONTACT.city}<br />{CONTACT.hours}</p>
-            <p className="flex gap-5 pt-1">
-              {CONTACT.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-sun">{s.label}</a>)}
-            </p>
-          </address>
+    <footer className="relative bg-[linear-gradient(180deg,#fff,#e5f6ee)] text-[0.84375rem]">
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,transparent,#2fbd8b,#ffec00,#0a6e8a,transparent)]" />
+      <div className={`${wrap} grid gap-9 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]`}>
+        <div>
+          <Logo />
+          <p className="mt-5 max-w-xs leading-relaxed text-muted-foreground">Reshaping Rwanda’s investment environment by assisting innovative, creative and impactful businesses to access funding and professional support for their growth.</p>
         </div>
-        <div className="flex flex-wrap justify-between gap-3 border-t border-white/15 py-6 text-xs">
-          <p>© 2026 FINVERRA Rwanda Ltd. All rights reserved.</p>
-          {/* the current site's policy PDF; move it into /public before the old app is retired */}
-          <a href={`${PLATFORM_URL}/assets/PRIVACY%20POLICY%20_%20TERMS%20OF%20REGULATION-DR4AJmOo.pdf`} target="_blank" rel="noreferrer" className="hover:text-sun">Privacy Policy &amp; Terms</a>
+        <nav aria-label="Footer">
+          <h2 className={head}>Explore</h2>
+          <ul className="mt-3 space-y-2">
+            {NAV.map((n) => <li key={n.href}><Link href={n.href} className={link}>{n.label}</Link></li>)}
+          </ul>
+        </nav>
+        <div>
+          <h2 className={head}>Get started</h2>
+          <ul className="mt-3 space-y-2">
+            <li><Link href="/join#entrepreneur" className={link}>Entrepreneur account</Link></li>
+            <li><Link href="/join#investor" className={link}>Investor account</Link></li>
+            <li><Link href="/#book" className={link}>Book an appointment</Link></li>
+            <li><Link href="/#faq" className={link}>Common questions</Link></li>
+          </ul>
         </div>
+        <address className="not-italic">
+          <h2 className={head}>Contact</h2>
+          <ul className="mt-3 space-y-2">
+            <li><a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className={link}>{CONTACT.phone}</a></li>
+            <li><a href={`mailto:${CONTACT.email}`} className={link}>{CONTACT.email}</a></li>
+            <li className="text-muted-foreground">{CONTACT.city}<br />{CONTACT.hours}</li>
+          </ul>
+          <p className="mt-3 flex gap-4">
+            {CONTACT.socials.map((s) => <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className={link}>{s.label}</a>)}
+          </p>
+        </address>
+      </div>
+      <div className={`${wrap} flex flex-wrap justify-between gap-3 border-t border-brand/10 py-5 text-[0.78125rem] text-muted-foreground`}>
+        <p>© 2026 FINVERRA Rwanda Ltd. All rights reserved.</p>
+        {/* the current site's policy PDF; move it into /public before the old app is retired */}
+        <a href={`${PLATFORM_URL}/assets/PRIVACY%20POLICY%20_%20TERMS%20OF%20REGULATION-DR4AJmOo.pdf`} target="_blank" rel="noreferrer" className={link}>Privacy Policy &amp; Terms</a>
       </div>
     </footer>
   );

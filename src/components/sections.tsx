@@ -4,14 +4,53 @@ import { FAQ, PRODUCTS } from "@/lib/content";
 import { cn } from "@/lib/utils";
 import { rollPill, RollLabel, RollLink } from "./ui-bits";
 
+/** The front page shows the brands only; each one opens its full presentation on Our Products. */
+export function BrandStrip() {
+  const looks = [
+    { card: "on-dark bg-[linear-gradient(140deg,#023341,#05505a_55%,#0b6655)] text-white", kind: "text-[#9af0d0]", ring: "ring-white/10", glow: "bg-[radial-gradient(circle,rgba(34,192,138,0.45),transparent_65%)]", arrow: "bg-sun text-brand", mark: "/logo-finverra.png" },
+    { card: "bg-[linear-gradient(140deg,#fffbd1,#fff6a3_45%,#e9f7d8)] text-brand", kind: "text-leaf", ring: "ring-brand/10", glow: "bg-[radial-gradient(circle,rgba(255,236,0,0.55),transparent_65%)]", arrow: "bg-brand text-white", mark: "" },
+  ];
+  return (
+    <ul className="grid gap-5 md:grid-cols-2">
+      {PRODUCTS.map((p, i) => {
+        const l = looks[i % looks.length];
+        return (
+          <li key={p.slug} className="reveal">
+            <Link href={`/our-projects#${p.slug}`} className={cn("group relative isolate flex min-h-[19rem] flex-col overflow-hidden rounded-[2rem] p-8 ring-1 transition duration-700 hover:-translate-y-1.5 hover:shadow-[0_2rem_3.5rem_-2rem_rgba(2,51,65,0.6)] sm:p-10", l.card, l.ring)}>
+              <span aria-hidden="true" className={cn("absolute -right-24 -top-24 -z-10 size-80 rounded-full transition-transform duration-1000 group-hover:scale-125", l.glow)} />
+              {/* fine diagonal lines, a quiet echo of the logo's facets */}
+              <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[repeating-linear-gradient(125deg,currentColor_0,currentColor_1px,transparent_1px,transparent_2.25rem)] opacity-[0.05]" />
+              <div className="flex items-start justify-between gap-4">
+                {l.mark
+                  // eslint-disable-next-line @next/next/no-img-element
+                  ? <img src={l.mark} alt="" className="h-14 w-auto" />
+                  : <p aria-hidden="true" className="leading-[0.95]"><span className="block text-[1.875rem] font-semibold tracking-[-0.04em]">CEO’s Summit</span><em className="font-serif text-[1.5rem] text-leaf">Forum</em></p>}
+                <span aria-hidden="true" className={cn("grid size-12 shrink-0 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45 group-hover:scale-110", l.arrow)}><ArrowUpRight size="1.25rem" /></span>
+              </div>
+              <div className="mt-auto pt-10">
+                <em className={cn("font-serif text-[1.25rem] italic", l.kind)}>{p.kind}</em>
+                <h3 className="mt-1 max-w-sm text-[1.5rem] font-semibold leading-tight tracking-tight">{p.name}</h3>
+                <span className="mt-4 inline-flex items-center gap-2 text-[0.8125rem] font-semibold opacity-80 transition-opacity group-hover:opacity-100">
+                  Read more on Our Products<span className="sr-only">: {p.name}</span>
+                  <span aria-hidden="true" className="h-px w-6 bg-current transition-all duration-500 group-hover:w-12" />
+                </span>
+              </div>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** Products side by side with their pictures: a circle for the platform, an arch for the summit. */
 export function ProductShowcase() {
   return (
     <div className="space-y-24">
       {PRODUCTS.map((p) => {
-        const summit = p.name.startsWith("CEO");
+        const summit = p.slug === "summit";
         return (
-          <article key={p.name} id={summit ? "summit" : "platform"} className="reveal grid scroll-mt-28 items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <article key={p.name} id={p.slug} className="reveal grid scroll-mt-28 items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <div className={cn("group relative mx-auto w-full", summit ? "max-w-[24rem] lg:order-2" : "max-w-[28rem]")}>
               <span aria-hidden="true" className={cn("absolute inset-0 -rotate-6 bg-[linear-gradient(135deg,#c4f0dd,#c3e9f1)] transition-transform duration-700 group-hover:rotate-0", summit ? "rounded-b-[3rem] rounded-t-full" : "rounded-full")} />
               {!summit && <span aria-hidden="true" className="spin-slow absolute -inset-4 rounded-full border border-dashed border-leaf/50" />}
@@ -19,7 +58,7 @@ export function ProductShowcase() {
               <img src={p.image} alt="" loading="lazy" className={cn("relative w-full object-cover", summit ? "aspect-[4/5] rounded-b-[3rem] rounded-t-full object-[50%_88%] brightness-[1.45] saturate-[1.15]" : "aspect-square rounded-full")} />
             </div>
             <div>
-              <em className="font-serif text-[1.5rem] italic text-leaf">{summit ? "Every May" : "Technology"}</em>
+              <em className="font-serif text-[1.5rem] italic text-leaf">{p.kind}</em>
               <h3 className="mt-1 text-[1.625rem] font-semibold leading-tight tracking-tight text-brand sm:text-[2rem]">{p.name}</h3>
               <p className="mt-4 text-[0.9375rem] leading-[1.75] text-muted-foreground">{p.description}</p>
               <ul className="mt-6">

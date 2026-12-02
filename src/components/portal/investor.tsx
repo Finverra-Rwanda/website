@@ -7,17 +7,7 @@ import { AccessRings } from "../access-rings";
 import { ProjectRows } from "../project-rows";
 import { Accent, Eyebrow, h2, RollLink, textLink, wrap } from "../ui-bits";
 import { Greeting } from "./greeting";
-import { HomeBand, JourneyLine, NotificationList, PageTitle, type Step } from "./views";
-
-const PATH: Step[] = [
-  { title: "Account", note: "Created and verified" },
-  { title: "Profile", note: "You are here" },
-  { title: "Interests", note: "What you follow" },
-  { title: "Source of funds", note: "A few documents" },
-  { title: "Free trial", note: "3 to 6 days" },
-  { title: "Payment", note: "Through XENTI-PAY" },
-  { title: "Full access", note: "Detailed information" },
-];
+import { HomeBand, joinPath, JourneyLine, NotificationList, PageTitle } from "./views";
 
 export function InvestorHome({ projects }: { projects: Project[] }) {
   return (
@@ -27,7 +17,7 @@ export function InvestorHome({ projects }: { projects: Project[] }) {
         title={<>Invest with trust, <Accent>one clear step at a time.</Accent></>}
         actions={<><RollLink href="/portal/investor/profile">Complete verification</RollLink><Link href="/portal/investor/interests" className={textLink}>Set my interests</Link></>}
       >
-        <JourneyLine label="Your path" steps={PATH} here={1} />
+        <JourneyLine label="Your path" steps={joinPath("investor")} here={1} />
       </HomeBand>
 
       <section className={cn(wrap, "pt-14")}>

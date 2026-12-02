@@ -38,7 +38,9 @@ export const NAV = [
 
 export const CONTACT = {
   phone: "+250 781 681 561",
-  email: "info@finverra.rw",
+  email: "info@finverra.co",
+  /** Both addresses FINVERRA asked to publish (comments of 2026-12-01). */
+  emails: ["info@finverra.co", "finverrarwanda@gmail.com"],
   city: "Kigali, Rwanda",
   hours: "Monday – Friday, 09:00 – 17:00",
   socials: [
@@ -125,37 +127,6 @@ export const ACCOUNTS = [
   },
 ];
 
-/** Published today on finverra.co under Partnerships. */
-export const PRINCIPLES = [
-  {
-    title: "Strategic partnerships",
-    lead: "Building long-term relationships that drive shared growth in Rwanda’s investment ecosystem.",
-    body: [
-      "Strategic partnerships are central to how FINVERRA creates durable value for entrepreneurs and investors. We focus on alliances where each side contributes clear strengths: founders bring innovation and market understanding, while partners bring networks, capital, and execution support.",
-      "Our partnership approach starts with alignment. We evaluate whether goals, timelines, and risk appetite fit before engagement. This reduces friction later and increases the likelihood of measurable outcomes for both founders and funding partners.",
-      "By combining transparent governance, regular progress tracking, and practical business advisory, FINVERRA helps partnerships move from introductions to real implementation.",
-    ],
-  },
-  {
-    title: "Collaborative innovation",
-    lead: "How multidisciplinary teams co-create practical solutions for real business challenges.",
-    body: [
-      "Innovation becomes meaningful when it is collaborative. At FINVERRA, founders, advisors, and financial partners work together to turn good ideas into bankable opportunities supported by realistic operating plans.",
-      "We facilitate structured collaboration through workshops, planning sessions, and feedback loops that keep teams focused on customer needs and financial sustainability.",
-      "When collaboration is intentional, innovation becomes a repeatable capability that improves product quality, strengthens investor confidence, and creates momentum for long-term growth.",
-    ],
-  },
-  {
-    title: "Expert leadership",
-    lead: "Guiding businesses through growth stages with disciplined strategy and execution.",
-    body: [
-      "Strong leadership is often the difference between stalled ideas and scalable businesses. FINVERRA supports founders with experienced guidance in strategic planning, investment preparation, and operational decision-making.",
-      "We help teams prioritize what matters most, define measurable milestones, and build accountability structures that keep growth on track.",
-      "With consistent advisory support, businesses can navigate complexity with confidence, enabling smarter financing decisions and stronger long-term performance.",
-    ],
-  },
-];
-
 export const MEETING_TYPES = [
   { name: "Business Consultation", text: "One-on-one expert session for your specific challenges" },
   { name: "Investment Discussion", text: "Funding opportunities tailored to your stage" },
@@ -176,7 +147,10 @@ export const FAQ = [
 
 export const PRODUCTS = [
   {
+    slug: "platform",
     name: "FINVERRA Digital Investment Platform",
+    kind: "Technology",
+    brand: "/logo-finverra-ink.png",
     description: "Rwanda’s digital investment platform: apply, pay securely, and collaborate with finance teams and investors in one place.",
     points: ["Separate entrepreneur and investor accounts", "Application and verification tracking", "Notifications, chat and appointment booking"],
     image: unsplash("photo-1460925895917-afdab827c52f", 1200),
@@ -184,7 +158,10 @@ export const PRODUCTS = [
     action: "Visit platform",
   },
   {
+    slug: "summit",
     name: "CEO’s Summit Forum",
+    kind: "Every May",
+    brand: "",
     description: "A platform that brings together CEOs, business leaders, key decision-makers and emerging entrepreneurs to share experiences and support one another on the way to excellence.",
     points: ["Held every May", "Daily operational challenges, named openly", "Practical, collaborative solutions for long-term growth"],
     image: unsplash("photo-1540575467063-178a50c2df87", 1200),
@@ -195,15 +172,16 @@ export const PRODUCTS = [
 
 /**
  * The catalogue on finverra.co, from page text supplied on 2026-11-30 (typos fixed; Excella's text was cut off mid-sentence).
- * Funding needed and expected ROI are left out: they are investor-access details. No photos were supplied.
+ * Funding needed and expected ROI are left out: they are investor-access details. Only Elepa has a logo so far;
+ * the others show their initials until FINVERRA supplies a logo or photo.
  */
-const listed = (id: string, title: string, sector: string, stage: string, location: string, summary: string): Project =>
-  ({ id, title, sector, stage, location, summary, image: "", reference: "" });
+const listed = (id: string, title: string, sector: string, stage: string, location: string, summary: string, logo?: string): Project =>
+  ({ id, title, sector, stage, location, summary, image: "", reference: "", logo });
 
 const LISTED_PROJECTS: Project[] = [
   listed("excella-hospital", "Excella Hospital Rwanda", "Medical Health", "Prototype", "Kigali, Rwanda", "This project involves the construction of a modern private hospital with a capacity of 250 beds."),
   listed("l-mush", "L MUSH", "Agri-Business", "Startup", "Kigali, Rwanda", "Focused on the production of high-quality oyster mushrooms using controlled indoor farming methods."),
-  listed("elepa-system", "Elepa System", "Electronic", "Prototype", "Kigali City, Rwanda", "An electronic access system for parking and house entrances."),
+  listed("elepa-system", "Elepa System", "Electronic", "Prototype", "Kigali City, Rwanda", "An electronic access system for parking and house entrances.", "/projects/elepa-system.png"),
   listed("edaa-rwanda", "Edaa Rwanda", "Education", "Prototype", "Across Rwanda", "An innovative education and talent development zone for young people."),
 ];
 

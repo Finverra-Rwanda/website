@@ -1,7 +1,8 @@
 // Dashboard screens with nothing to type into: open layouts, lines and circles rather than cards.
-import { Award, Bell, Circle } from "lucide-react";
+import { Award, Bell, Check, Circle } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { ACCOUNTS } from "@/lib/content";
 import { DASHBOARDS, PROFILE_ITEMS } from "@/lib/portal";
 import { cn } from "@/lib/utils";
 import { Accent, Eyebrow, h2, RollLink, textLink, wrap } from "../ui-bits";
@@ -22,37 +23,38 @@ export function PageTitle({ eyebrow, title, children, action }: { eyebrow: strin
 
 export type Step = { title: string; note: string };
 
-/** Seven steps along one line, filled up to where you are. Leave `here` out to show the process only. */
+/** Steps along one line, filled up to where you are. Leave `here` out to show the process only. */
 export function JourneyLine({ steps, here, label }: { steps: Step[]; here?: number; label: string }) {
   const filled = `${((here ?? 0) / (steps.length - 1)) * 100}%`;
+  const edge = `${50 / steps.length}%`;
   return (
-    <ol aria-label={label} className="relative grid lg:grid-cols-7">
-      <li aria-hidden="true" style={{ "--filled": filled } as CSSProperties} className="absolute bottom-6 left-[1.125rem] top-6 w-1 rounded-full bg-brand/10 lg:bottom-auto lg:left-[7.14%] lg:right-[7.14%] lg:top-[1rem] lg:h-1 lg:w-auto">
+    <ol aria-label={label} style={{ "--cols": `repeat(${steps.length}, minmax(0, 1fr))`, "--edge": edge } as CSSProperties} className="relative grid lg:grid-cols-[var(--cols)] lg:gap-4">
+      <li aria-hidden="true" style={{ "--filled": filled } as CSSProperties} className="absolute bottom-6 left-[1.125rem] top-6 w-1 rounded-full bg-brand/10 lg:bottom-auto lg:left-[var(--edge)] lg:right-[var(--edge)] lg:top-[1.125rem] lg:h-1 lg:w-auto">
         <span className="block h-[var(--filled)] w-full rounded-full bg-leaf lg:h-full lg:w-[var(--filled)]" />
       </li>
-      {steps.map((s, i) => (
-        <li key={s.title} aria-current={i === here ? "step" : undefined} className="relative flex items-center gap-4 py-2.5 lg:flex-col lg:gap-3 lg:py-0 lg:text-center">
-          <span aria-hidden="true" className={cn("grid size-10 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold lg:size-9", here !== undefined && i < here ? "bg-leaf text-white" : "bg-white text-brand ring-2 ring-brand/15", i === here && "ring-[0.3125rem] ring-sun")}>{here !== undefined && i < here ? "✓" : i + 1}</span>
-          <span className="lg:px-1">
-            <span className={cn("block text-[0.875rem] leading-snug text-brand", i === here ? "font-bold" : "font-semibold")}>{s.title}</span>
-            <span className="block text-[0.75rem] leading-snug text-muted-foreground">{s.note}</span>
-          </span>
-        </li>
-      ))}
+      {steps.map((s, i) => {
+        const done = here !== undefined && i < here;
+        return (
+          <li key={s.title} aria-current={i === here ? "step" : undefined} className="relative flex items-start gap-4 py-3 lg:flex-col lg:items-center lg:gap-3 lg:py-0 lg:text-center">
+            <span aria-hidden="true" className={cn("grid size-10 shrink-0 place-items-center rounded-full text-[0.9375rem] font-bold", done ? "bg-leaf text-white" : "bg-white text-brand ring-2 ring-brand/15", i === here && "ring-[0.3125rem] ring-sun")}>{done ? <Check className="size-5" strokeWidth={3} /> : i + 1}</span>
+            <span className="lg:px-1">
+              <span className={cn("block text-[0.90625rem] leading-snug text-brand", i === here ? "font-bold" : "font-semibold")}>{s.title}</span>
+              {done && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-leaf px-2.5 py-0.5 text-[0.8125rem] font-semibold text-white">Achieved</span>}
+              <span className="mt-1 block text-[0.875rem] leading-snug text-muted-foreground">{s.note}</span>
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
-/** The entrepreneur's path, from the requirements document. */
-const PATH: Step[] = [
-  { title: "Account", note: "Created and verified" },
-  { title: "Profile", note: "You are here" },
-  { title: "Project", note: "Register and submit" },
-  { title: "Review", note: "By FINVERRA" },
-  { title: "Registration document", note: "Within 24 hours" },
-  { title: "Publication", note: "After approval" },
-  { title: "Investor matching", note: "Investors are notified" },
-];
+/**
+ * The steps shown on Join Now before sign-up, now inside the dashboard. Signing in means the
+ * account exists, so the first step is always shown as achieved.
+ */
+export const joinPath = (role: "entrepreneur" | "investor"): Step[] =>
+  ACCOUNTS.find((a) => a.id === role)!.steps.map((s) => ({ title: s.title, note: s.text }));
 
 /** The green band at the top of every dashboard home: greeting, headline, actions and the path. */
 export function HomeBand({ greeting, title, actions, children }: { greeting: ReactNode; title: ReactNode; actions: ReactNode; children: ReactNode }) {
@@ -80,7 +82,7 @@ export function DashboardHome() {
         title={<>Build with FINVERRA, <Accent>step by step.</Accent></>}
         actions={<><RollLink href="/portal/dashboard/profile">Complete profile</RollLink><Link href="/portal/dashboard/appointments" className={textLink}>Book an appointment</Link></>}
       >
-        <JourneyLine label="Your path" steps={PATH} here={1} />
+        <JourneyLine label="Your path" steps={joinPath("entrepreneur")} here={1} />
       </HomeBand>
 
       <section className={cn(wrap, "grid gap-12 py-14 lg:grid-cols-[1.35fr_1fr] lg:gap-20")}>

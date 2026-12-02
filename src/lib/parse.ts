@@ -9,6 +9,8 @@ export type Project = {
   location: string;
   image: string;
   reference: string;
+  /** A project logo, shown whole on white instead of cropped like a photo. */
+  logo?: string;
 };
 
 export type TeamPerson = {

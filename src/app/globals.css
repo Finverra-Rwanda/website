@@ -47,30 +47,51 @@ p { text-wrap-style: pretty; }
 /*
  * Same page on every computer. On desktops the whole design scales with the window, taking the
  * 1792 x 970 window it was designed in as 100%. The height term only matters in very wide, short
- * windows. Floor: text stays readable. Sizes must be written in rem, not px, or they will not follow.
+ * windows. Floor: text stays readable on laptops (FINVERRA asked for larger text, 2026-12-01).
+ * Sizes must be written in rem, not px, or they will not follow.
  */
 @media (min-width: 64rem) and (pointer: fine) {
   html { font-size: clamp(12.8px, min(0.8929vw, 1.95vh), 23.2px); }
 }
 
-/* green glass: sits under the live shader, and replaces it on phones and older browsers */
+/* soft colour mesh: mint, teal and a touch of sun drifting slowly, no stripes (FINVERRA, 2026-12-01) */
 .flutes {
   background:
-    /* each flute: bright edge, soft fade, faint shade, a hint of yellow, then a crisp seam */
-    repeating-linear-gradient(121deg, rgb(255 255 255 / .88) 0, rgb(255 255 255 / .35) .75rem, rgb(255 255 255 / 0) 2rem, rgb(10 110 138 / .09) 3.3125rem, rgb(255 236 0 / .14) 3.4375rem, rgb(255 255 255 / .88) 3.5rem),
-    radial-gradient(75% 55% at 90% 18%, rgb(47 189 139 / .46), transparent 72%),
-    radial-gradient(70% 55% at 65% 95%, rgb(20 151 172 / .28), transparent 72%),
-    radial-gradient(55% 45% at 0% 64%, rgb(88 207 166 / .32), transparent 72%),
-    linear-gradient(160deg, #f8fdfb 0%, #e2f5ec 50%, #eef9f8 100%);
-  background-size: 100% 100%, 140% 140%, 140% 140%, 140% 140%, 100% 100%;
+    radial-gradient(60% 70% at 85% 10%, rgb(47 189 139 / .32), transparent 70%),
+    radial-gradient(45% 55% at 60% 100%, rgb(255 236 0 / .2), transparent 70%),
+    radial-gradient(55% 60% at 0% 60%, rgb(20 151 172 / .2), transparent 70%),
+    linear-gradient(160deg, #f8fdfb 0%, #e6f7ef 50%, #f1faf9 100%);
+  background-size: 140% 140%, 140% 140%, 140% 140%, 100% 100%;
   animation: drift 18s ease-in-out infinite alternate;
 }
-@keyframes drift { to { background-position: 0 0, 100% 40%, 20% 100%, 60% 0, 0 0; } }
+@keyframes drift { to { background-position: 100% 40%, 20% 100%, 60% 0, 0 0; } }
 
 /* soft colour wash used behind plain sections, so nothing is flat white for long */
-.wash { background: radial-gradient(50% 60% at 100% 0, rgb(47 189 139 / .13), transparent 70%), radial-gradient(45% 55% at 0 100%, rgb(20 151 172 / .1), transparent 70%); }
+.wash { background: radial-gradient(50% 60% at 100% 0, rgb(47 189 139 / .13), transparent 70%), radial-gradient(40% 50% at 0 100%, rgb(255 236 0 / .16), transparent 70%), radial-gradient(45% 55% at 30% 100%, rgb(20 151 172 / .07), transparent 70%); }
+/* warm sunlit wash in the FINVERRA yellow */
+.sunwash { background: radial-gradient(55% 65% at 100% 0, rgb(255 236 0 / .28), transparent 70%), radial-gradient(45% 55% at 0 100%, rgb(47 189 139 / .12), transparent 70%), linear-gradient(180deg, #fffef3, #fffbe0 55%, #fff); }
+
+/* accent words on light sections sit on a yellow highlighter stroke that draws in as they scroll into view */
+.accent-mark { position: relative; isolation: isolate; }
+.accent-mark::after { content: ""; position: absolute; z-index: -1; left: -.06em; right: -.02em; bottom: .1em; height: .34em; border-radius: .25em; background: #ffec00; transform: skewX(-14deg); transform-origin: left; }
+.on-dark .accent-mark::after { display: none; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .accent-mark::after { animation: mark-in linear both; animation-timeline: view(); animation-range: entry 40% cover 35%; }
+  }
+}
+@keyframes mark-in { from { transform: skewX(-14deg) scaleX(0); } to { transform: skewX(-14deg) scaleX(1); } }
 
 .text-gradient { background: linear-gradient(95deg, #0a6e8a, #12936d 60%, #18a878); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+/* on dark photographs the accent word turns sunlit: yellow into mint */
+.on-dark .text-gradient { background-image: linear-gradient(95deg, #ffec00, #c8f5a0 45%, #9af0d0); }
+
+/* film grain over photographs, drawn in SVG so it costs no download */
+.grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* the photograph drifts very slowly, like a film still */
+.kenburns { animation: kenburns 28s ease-in-out infinite alternate; transform-origin: 60% 50%; }
+@keyframes kenburns { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-1.5%, -1%); } }
 
 /* slowly changing organic shape for photographs */
 .blob { border-radius: 58% 42% 46% 54% / 48% 56% 44% 52%; animation: blob 14s ease-in-out infinite alternate; }
@@ -84,6 +105,8 @@ p { text-wrap-style: pretty; }
 @keyframes travel { to { stroke-dashoffset: -100; } }
 .flow-line { stroke-dasharray: 1.2 1.6; animation: flow 2.4s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -5.6; } }
+.dash-flow { animation: dash-flow 1.6s linear infinite; }
+@keyframes dash-flow { to { stroke-dashoffset: -32; } }
 .rise { animation: rise .8s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 /* the yellow swipe draws itself under "Trust" */

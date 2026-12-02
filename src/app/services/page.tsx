@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Accent, BlobPhoto, PageHero, Pending, RollLink, SectionHead, wrap } from "@/components/ui-bits";
-import { WavePath } from "@/components/wave-path";
+import { StepLine } from "@/components/step-line";
 import { JOURNEY, MEETING_TYPES, PHOTOS, SERVICE_QUESTIONS, SERVICES } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Service Components" };
 export default function Services() {
   return (
     <>
-      <PageHero label="Service components" title={<>From idea to <Accent>investment-ready.</Accent></>} image={PHOTOS.meeting} actions={SERVICES.map((s, i) => <RollLink key={s.slug} href={`/services#${s.slug}`} look={i ? "light" : "dark"}>{s.name}</RollLink>)}>
+      <PageHero label="Service components" title={<>From idea to <Accent>investment-ready.</Accent></>} image={PHOTOS.meeting} actions={SERVICES.map((s, i) => <RollLink key={s.slug} href={`/services#${s.slug}`} look={i ? "light" : "sun"}>{s.name}</RollLink>)}>
         A full suite of tools and expertise to take your business from idea to investment-ready, through two service components.
       </PageHero>
 
@@ -39,7 +39,7 @@ export default function Services() {
       <section className="bg-[linear-gradient(180deg,#fff,#eaf8f2_55%,#fff)] py-20">
         <div className={wrap}>
           <SectionHead center label="The platform process" title={<>How a project moves <Accent>through FINVERRA</Accent></>}>This is the general journey on the platform.</SectionHead>
-          <WavePath items={JOURNEY} />
+          <StepLine items={JOURNEY} />
         </div>
       </section>
 

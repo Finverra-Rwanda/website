@@ -18,7 +18,7 @@ export const radioDot = "mt-1 size-4 shrink-0 rounded-full border-2 border-brand
 
 /** The italic, green-to-teal word inside a heading. */
 export function Accent({ children }: { children: ReactNode }) {
-  return <em className="text-gradient font-serif text-[1.14em] font-normal italic tracking-normal">{children}</em>;
+  return <em className="accent-mark text-gradient font-serif text-[1.14em] font-normal italic tracking-normal">{children}</em>;
 }
 
 const looks = {
@@ -100,18 +100,40 @@ export function BlobPhoto({ src, alt = "", className }: { src: string; alt?: str
   );
 }
 
-export function PageHero({ label, title, image, children, actions }: { label: string; title: ReactNode; image: string; children: ReactNode; actions?: ReactNode }) {
+/**
+ * A real photograph behind a page opening, under a deep teal tint that is darkest on the left
+ * (at the top on phones), so white text reads clearly and the picture still shows on the right.
+ */
+export function PhotoBackdrop({ src, position = "center" }: { src: string; position?: string }) {
   return (
-    <section className="flutes overflow-hidden pb-16 pt-32">
-      <div className={cn(wrap, "grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]")}>
-        <div>
-          <Eyebrow className="rise">{label}</Eyebrow>
-          <h1 className="rise mt-5 text-[2.125rem] font-medium leading-[1.1] tracking-[-0.03em] [animation-delay:.08s] sm:text-[2.75rem]">{title}</h1>
-          <p className="rise mt-5 max-w-lg text-[1rem] leading-relaxed text-[#2c454e] [animation-delay:.16s]">{children}</p>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-brand">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" fetchPriority="high" className="kenburns size-full object-cover" style={{ objectPosition: position }} />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(2,34,43,0.92),rgba(2,51,65,0.78)_55%,rgba(2,34,43,0.9))] lg:bg-[linear-gradient(100deg,rgba(2,30,38,0.97)_0%,rgba(2,51,65,0.86)_38%,rgba(2,51,65,0.35)_72%,rgba(2,51,65,0.2)_100%)]" />
+      {/* a warm glow and a mint glow give the tint some depth */}
+      <div className="absolute -left-40 top-1/4 size-[36rem] rounded-full bg-[radial-gradient(circle,rgba(34,192,138,0.28),transparent_65%)]" />
+      <div className="absolute -bottom-40 right-1/4 size-[30rem] rounded-full bg-[radial-gradient(circle,rgba(255,236,0,0.12),transparent_65%)]" />
+      <div className="grain absolute inset-0 opacity-[0.07] mix-blend-overlay" />
+    </div>
+  );
+}
+
+export function PageHero({ label, title, image, children, actions, position }: { label: string; title: ReactNode; image: string; children: ReactNode; actions?: ReactNode; position?: string }) {
+  return (
+    <section className="on-dark relative isolate overflow-hidden pb-24 pt-40 text-white lg:pb-28 lg:pt-48">
+      <PhotoBackdrop src={image} position={position} />
+      <div className={wrap}>
+        <div className="max-w-[36rem]">
+          <p className="rise inline-flex items-center gap-2.5 rounded-full bg-white/10 py-1.5 pl-2 pr-4 text-[0.8125rem] font-medium text-white/90 ring-1 ring-white/15 backdrop-blur">
+            <span aria-hidden="true" className="size-2 rounded-full bg-sun shadow-[0_0_0_0.25rem_rgba(255,236,0,0.25)]" />{label}
+          </p>
+          <h1 className="rise mt-6 text-[2.25rem] font-medium leading-[1.08] tracking-[-0.035em] [animation-delay:.08s] sm:text-[3.25rem]">{title}</h1>
+          <p className="rise mt-5 max-w-md text-[1rem] leading-relaxed text-white/80 [animation-delay:.16s]">{children}</p>
           {actions && <div className="rise mt-8 flex flex-wrap items-center gap-3 [animation-delay:.24s]">{actions}</div>}
         </div>
-        <BlobPhoto src={image} className="max-w-[22rem]" />
       </div>
+      {/* a soft curve where the photo meets the page */}
+      <svg aria-hidden="true" viewBox="0 0 1440 60" preserveAspectRatio="none" className="absolute inset-x-0 -bottom-px h-10 w-full text-white lg:h-14"><path d="M0 60 C 480 0, 960 0, 1440 60 Z" fill="currentColor" /></svg>
     </section>
   );
 }

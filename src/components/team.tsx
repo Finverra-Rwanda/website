@@ -1,7 +1,8 @@
 import type { TeamPerson } from "@/lib/content";
 import { LanyardTeam, type LanyardMember } from "./ui/lanyard-team";
 
-const ACCENTS = ["#023341", "#056173", "#0a6e8a", "#0b4a5a"];
+/** Every badge in FINVERRA deep teal, like the first card. */
+const ACCENT = "#023341";
 
 type Props = { id: string; title: string; description: string; people: TeamPerson[]; placeholder: string; count: number };
 
@@ -32,7 +33,7 @@ export function TeamSection({ id, title, description, people, placeholder, count
       className="scroll-mt-20 pb-6"
       breeze={false}
       entrance={false}
-      members={members.map((m, i) => ({ ...m, accent: ACCENTS[i % ACCENTS.length] }))}
+      members={members.map((m) => ({ ...m, accent: ACCENT }))}
       event="FINVERRA"
       eyebrow={people.length ? "Management structure" : "Management structure · names to be added"}
       title={title}

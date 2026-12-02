@@ -25,7 +25,7 @@ const Booking = ({ eyebrow }: { eyebrow: string }) => (
         <p className="text-[0.8125rem] font-semibold text-muted-foreground">Office hours, Kigali time</p>
         <p className="mt-1 font-serif text-[2rem] italic leading-tight text-brand">{CONTACT.hours}</p>
         <a href={`tel:${CONTACT.phone.replace(/\s+/g, "")}`} className="mt-5 block text-[1.25rem] font-semibold tracking-tight text-brand hover:text-leaf">{CONTACT.phone}</a>
-        <p className="mt-1 text-[0.875rem] text-muted-foreground">{CONTACT.email}</p>
+        {CONTACT.emails.map((e) => <a key={e} href={`mailto:${e}`} className="mt-1 block text-[0.875rem] text-muted-foreground hover:text-leaf">{e}</a>)}
       </aside>
     </div>
   </>

@@ -18,23 +18,84 @@ export function Logo({ className }: { className?: string }) {
 
 const LINKS = NAV.filter((n) => n.href !== "/");
 
-type Item = { title: string; text: string; href: string; image: string };
-const MENUS: Record<string, Item[]> = {
-  "/services": [
-    { title: "INKINGI Facility", text: "Inkingi means “pillar”", href: "/services#inkingi", image: PHOTOS.skyline },
-    { title: "HAMWE Cooperation", text: "Hamwe means “together”", href: "/services#hamwe", image: PHOTOS.aerial },
-  ],
-  "/invest-in": [
-    { title: "Browse projects", text: "Public briefs of reviewed projects", href: "/invest-in", image: PHOTOS.founder },
-    { title: "Access levels", text: "Public, free trial and full access", href: "/invest-in#access", image: PHOTOS.meeting },
-  ],
+type Item = { title: string; text: string; href: string };
+type Menu = { intro: string; image: string; items: Item[] };
+const MENUS: Record<string, Menu> = {
+  "/about-us": {
+    intro: "Who we are, where we are going and who leads us.",
+    image: PHOTOS.aerial,
+    items: [
+      { title: "FINVERRA Holding Group", text: "Our group structure", href: "/about-us#holding" },
+      { title: "Company background", text: "What FINVERRA Rwanda does", href: "/about-us#background" },
+      { title: "Vision and mission", text: "Where we are going", href: "/about-us#vision-mission" },
+      { title: "Board of Directors", text: "Strategy and governance", href: "/about-us#board" },
+      { title: "Executive Management", text: "Day-to-day leadership", href: "/about-us#executive" },
+    ],
+  },
+  "/services": {
+    intro: "Two service components that take a business from idea to investment-ready.",
+    image: PHOTOS.skyline,
+    items: [
+      { title: "INKINGI Facility", text: "Inkingi means “pillar”", href: "/services#inkingi" },
+      { title: "HAMWE Cooperation", text: "Hamwe means “together”", href: "/services#hamwe" },
+    ],
+  },
+  "/invest-in": {
+    intro: "Projects reviewed by FINVERRA and ready to be presented to investors.",
+    image: PHOTOS.founder,
+    items: [
+      { title: "Browse projects", text: "Public briefs of reviewed projects", href: "/invest-in#projects" },
+      { title: "Access levels", text: "Public, free trial and full access", href: "/invest-in#access" },
+      { title: "Getting started", text: "Five steps to full access", href: "/invest-in#getting-started" },
+    ],
+  },
+  "/our-projects": {
+    intro: "FINVERRA’s brands, products and technology solutions.",
+    image: PHOTOS.review,
+    items: [
+      { title: "Digital Investment Platform", text: "Apply, pay and collaborate in one place", href: "/our-projects#platform" },
+      { title: "CEO’s Summit Forum", text: "Business leaders meet every May", href: "/our-projects#summit" },
+    ],
+  },
 };
 
-const thumb = (image: string) => image.replace("w=1200", "w=240");
+const thumb = (image: string) => image.replace("w=1200", "w=600");
+
+/** A white panel under the bar: a photo card for the page itself beside its sections. */
+function MenuPanel({ href, label, menu, onPick }: { href: string; label: string; menu: Menu; onPick: () => void }) {
+  return (
+    // the top padding keeps the pointer "inside" while it travels down to the panel
+    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2 }} className="absolute left-1/2 top-full w-[min(46rem,calc(100vw-2.5rem))] -translate-x-1/2 pt-3">
+      <div className="grid grid-cols-[15rem_1fr] gap-2 rounded-[1.75rem] bg-white p-2 text-brand shadow-[0_1.75rem_3.5rem_-1.5rem_rgba(2,51,65,0.55)] ring-1 ring-brand/10">
+        <Link href={href} onClick={onPick} className="group relative isolate flex min-h-[14rem] flex-col justify-end overflow-hidden rounded-[1.375rem] p-5 text-white">
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-cover bg-center transition-transform duration-700 group-hover:scale-105" style={{ backgroundImage: `url("${thumb(menu.image)}")` }} />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(2,51,65,0.1),rgba(2,40,48,0.9))]" />
+          <span className="text-[1.125rem] font-semibold tracking-tight">{label}</span>
+          <span className="mt-1 text-[0.875rem] leading-snug text-white/85">{menu.intro}</span>
+          <span className="mt-3 inline-flex items-center gap-1.5 text-[0.875rem] font-semibold text-sun">Overview<ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" /></span>
+        </Link>
+        <ul className="flex flex-col justify-center py-1">
+          {menu.items.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} onClick={onPick} className="group flex items-center gap-4 rounded-[1.125rem] px-4 py-3 transition-colors hover:bg-mint">
+                <span aria-hidden="true" className="h-8 w-1 shrink-0 rounded-full bg-brand/10 transition-colors group-hover:bg-sun" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[0.90625rem] font-semibold tracking-tight">{item.title}</span>
+                  <span className="block text-[0.875rem] leading-snug text-muted-foreground">{item.text}</span>
+                </span>
+                <ArrowUpRight aria-hidden="true" size="1.125rem" className="shrink-0 text-leaf opacity-0 transition duration-300 group-hover:rotate-45 group-hover:opacity-100" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </motion.div>
+  );
+}
 
 export function SiteHeader() {
   // fetched ahead, so the photos are already there the first time a dropdown opens
-  for (const item of Object.values(MENUS).flat()) preload(thumb(item.image), { as: "image", fetchPriority: "low" });
+  for (const m of Object.values(MENUS)) preload(thumb(m.image), { as: "image", fetchPriority: "low" });
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
@@ -62,43 +123,26 @@ export function SiteHeader() {
               {LINKS.map((n) => (
                 <li
                   key={n.href}
-                  className="relative"
                   onMouseEnter={() => { setHover(n.href); setMenu(MENUS[n.href] ? n.href : null); }}
                   onMouseLeave={() => setMenu(null)}
                   onFocus={() => setMenu(MENUS[n.href] ? n.href : null)}
                   onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setMenu(null); }}
                 >
-                  {hover === n.href && <motion.span layoutId="nav-hover" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
-                  <Link
-                    href={n.href}
-                    onClick={close}
-                    aria-current={path === n.href ? "page" : undefined}
-                    className="relative flex min-h-10 items-center gap-1 px-2.5 text-[0.8125rem] font-medium text-white/80 transition-colors hover:text-white aria-[current=page]:text-white xl:px-3.5 xl:text-[0.84375rem]"
-                  >
-                    {n.label}
-                    {MENUS[n.href] && <ChevronDown aria-hidden="true" size="0.8125rem" className={cn("transition-transform duration-300", menu === n.href && "rotate-180 text-sun")} />}
-                  </Link>
-                  {path === n.href && <motion.span layoutId="nav-here" aria-hidden="true" className="absolute inset-x-3 -bottom-0.5 h-[0.1875rem] rounded-full bg-sun" />}
+                  <div className="relative">
+                    {hover === n.href && <motion.span layoutId="nav-hover" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/10" transition={{ type: "spring", stiffness: 480, damping: 38 }} />}
+                    <Link
+                      href={n.href}
+                      onClick={close}
+                      aria-current={path === n.href ? "page" : undefined}
+                      className="relative flex min-h-10 items-center gap-1 px-2 text-[0.75rem] font-medium text-white/85 transition-colors hover:text-white aria-[current=page]:text-white xl:px-3 xl:text-[0.84375rem]"
+                    >
+                      {n.label}
+                      {MENUS[n.href] && <ChevronDown aria-hidden="true" size="0.875rem" className={cn("transition-transform duration-300", menu === n.href && "rotate-180 text-sun")} />}
+                    </Link>
+                    {path === n.href && <motion.span layoutId="nav-here" aria-hidden="true" className="absolute inset-x-3 -bottom-0.5 h-[0.1875rem] rounded-full bg-sun" />}
+                  </div>
                   <AnimatePresence>
-                    {menu === n.href && !open && (
-                      // the top padding keeps the pointer "inside" while it travels down to the panel
-                      <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="absolute left-1/2 top-full w-[18rem] -translate-x-1/2 pt-[1.125rem]">
-                        <ul className="rounded-[1.5rem] bg-brand p-2 shadow-[0_1.375rem_2.5rem_-1.125rem_rgba(2,51,65,0.6)] ring-1 ring-white/10">
-                          {MENUS[n.href].map((item) => (
-                            <li key={item.href}>
-                              <Link href={item.href} onClick={close} className="group flex items-center gap-3 rounded-[1.125rem] p-2 transition-colors hover:bg-white/10">
-                                <span aria-hidden="true" className="size-11 shrink-0 rounded-full bg-white/10 bg-cover bg-center" style={{ backgroundImage: `url("${thumb(item.image)}")` }} />
-                                <span className="min-w-0 flex-1">
-                                  <span className="block text-[0.84375rem] font-semibold tracking-tight">{item.title}</span>
-                                  <span className="block text-[0.75rem] leading-snug text-white/65">{item.text}</span>
-                                </span>
-                                <ArrowUpRight aria-hidden="true" size="1rem" className="shrink-0 text-sun transition-transform duration-300 group-hover:rotate-45" />
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
+                    {menu === n.href && !open && <MenuPanel href={n.href} label={n.label} menu={MENUS[n.href]} onPick={close} />}
                   </AnimatePresence>
                 </li>
               ))}
@@ -130,6 +174,13 @@ export function SiteHeader() {
                     <Link href={n.href} onClick={close} aria-current={path === n.href ? "page" : undefined} className="flex items-center justify-between gap-3 py-3.5 text-[1.25rem] font-medium tracking-tight aria-[current=page]:text-sun">
                       {n.label}<ArrowRight aria-hidden="true" className="size-5 shrink-0 text-sun" />
                     </Link>
+                    {MENUS[n.href] && (
+                      <ul className="-mt-1 flex flex-wrap gap-2 pb-4">
+                        {MENUS[n.href].items.map((item) => (
+                          <li key={item.href}><Link href={item.href} onClick={close} className="inline-flex min-h-10 items-center rounded-full bg-white/10 px-3.5 text-[0.9375rem] text-white/90">{item.title}</Link></li>
+                        ))}
+                      </ul>
+                    )}
                   </motion.li>
                 ))}
               </ul>

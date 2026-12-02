@@ -4,14 +4,14 @@ import Link from "next/link";
 import { useState } from "react";
 import { ACCOUNTS, accountUrl } from "@/lib/content";
 import { rollPill, RollLabel } from "./ui-bits";
-import { WavePath } from "./wave-path";
+import { StepLine } from "./step-line";
 
 /** Choose a role and the path redraws with that journey. */
 export function HowItWorks() {
   const [active, setActive] = useState(0);
   return (
     <>
-      <div role="tablist" aria-label="Choose your role" className="mb-10 flex justify-center gap-10 lg:mb-2">
+      <div role="tablist" aria-label="Choose your role" className="mb-12 flex justify-center gap-10">
         {ACCOUNTS.map((a, i) => (
           <button
             key={a.id}
@@ -37,7 +37,7 @@ export function HowItWorks() {
       </div>
       {ACCOUNTS.map((a, i) => (
         <div key={a.id} role="tabpanel" id={`panel-${a.id}`} aria-labelledby={`tab-${a.id}`} hidden={active !== i} className="fade-in">
-          {active === i && <WavePath items={a.steps} />}
+          {active === i && <StepLine items={a.steps} />}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
             <p className="text-[0.9375rem] font-medium">{a.summary}</p>
             <Link href={accountUrl(a.id, "signup")} className={rollPill("dark")}><RollLabel>{`Create ${a.title.toLowerCase()} account`}</RollLabel></Link>

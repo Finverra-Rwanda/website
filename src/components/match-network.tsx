@@ -43,7 +43,7 @@ export function MatchNetwork({ className }: { className?: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/logo-mark.png" alt="" className="w-[58%]" />
         </div>
-        <p className="mt-4 text-[0.78125rem] font-semibold leading-tight text-brand">Reviewed by<br />FINVERRA</p>
+        <p className="mt-4 rounded-2xl bg-white/90 px-3 py-1.5 text-[0.78125rem] font-semibold leading-tight text-brand shadow-sm backdrop-blur">Reviewed by<br />FINVERRA</p>
       </div>
 
       {NODES.map((n) => (
@@ -51,7 +51,7 @@ export function MatchNetwork({ className }: { className?: string }) {
           <div className="float" style={{ animationDelay: n.delay }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={n.image} alt="" className="aspect-square w-full rounded-full object-cover shadow-[0_1.375rem_2.5rem_-1.125rem_rgba(2,51,65,0.6)] ring-4 ring-white" />
-            <p className="absolute left-1/2 top-full mt-2.5 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap text-[0.78125rem] font-semibold text-brand">
+            <p className="absolute left-1/2 top-full mt-2.5 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-2.5 py-1 text-[0.78125rem] font-semibold text-brand shadow-sm backdrop-blur">
               <span aria-hidden="true" className="size-2 rounded-full bg-sun ring-1 ring-brand/40" />{n.label}
             </p>
           </div>

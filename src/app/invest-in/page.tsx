@@ -3,7 +3,7 @@ import { AccessRings } from "@/components/access-rings";
 import { ProjectRows } from "@/components/project-rows";
 import { FaqSection } from "@/components/sections";
 import { Accent, PageHero, RollLink, SectionHead, wrap } from "@/components/ui-bits";
-import { WavePath } from "@/components/wave-path";
+import { StepLine } from "@/components/step-line";
 import { ACCOUNTS, FAQ, getProjects, PHOTOS } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
@@ -13,11 +13,11 @@ export default async function InvestIn() {
   const projects = await getProjects();
   return (
     <>
-      <PageHero label="Investment opportunities" title={<>Invest in projects <Accent>built for real impact.</Accent></>} image={PHOTOS.founder} actions={<><RollLink href="/join#investor">Become an investor</RollLink><RollLink href="/invest-in#access" look="light">Compare access</RollLink></>}>
+      <PageHero label="Investment opportunities" title={<>Invest in projects <Accent>built for real impact.</Accent></>} image={PHOTOS.founder} actions={<><RollLink href="/join#investor" look="sun">Become an investor</RollLink><RollLink href="/invest-in#access" look="light">Compare access</RollLink></>}>
         Every project is reviewed by FINVERRA before it is presented here. Browse the public briefs, then verify your profile to see more.
       </PageHero>
 
-      <section className={cn(wrap, "py-20")}>
+      <section id="projects" className={cn(wrap, "scroll-mt-24 py-20")}>
         <SectionHead label="Project catalog" title={<>Projects <Accent>ready for investment</Accent></>} />
         <ProjectRows projects={projects} filter />
       </section>
@@ -29,9 +29,9 @@ export default async function InvestIn() {
         </div>
       </section>
 
-      <section className={cn(wrap, "py-20")}>
+      <section id="getting-started" className={cn(wrap, "scroll-mt-24 py-20")}>
         <SectionHead center label="Getting started" title={<>Five steps to <Accent>full access</Accent></>} />
-        <WavePath items={ACCOUNTS[1].steps} />
+        <StepLine items={ACCOUNTS[1].steps} />
       </section>
 
       <section className="wash py-20">
